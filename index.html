@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%233E2723'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23C99738' stroke-width='4'/><text x='32' y='41' text-anchor='middle' font-size='26' fill='%23F4ECD8' font-family='Georgia,serif'>H</text></svg>" />
+    <title>Huế: Miền Ký Ức — Hue: Echoes of the Imperial City</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #1c1512;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #game-root {
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, #2a201b 0%, #140f0d 100%);
+      }
+      #game-root canvas {
+        display: block;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-root" role="application" aria-label="Huế: Miền Ký Ức — Trò chơi nhập vai khám phá di sản 2D"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

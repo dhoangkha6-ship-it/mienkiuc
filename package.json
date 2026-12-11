@@ -1,0 +1,24 @@
+{
+  "name": "hue-mien-ky-uc",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Huế: Miền Ký Ức — Premium 2D Educational Exploration RPG (Phaser 3 + TypeScript + Vite)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "idb": "8.0.2",
+    "phaser": "3.87.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.50.1",
+    "typescript": "5.7.3",
+    "vite": "6.1.0",
+    "vitest": "3.0.5"
+  }
+}

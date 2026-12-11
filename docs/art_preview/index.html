@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huế: Miền Ký Ức — Bảng Xem Trước Mỹ Thuật Giai Đoạn 02</title>
+  <style>
+    :root {
+      --ivory: #f4ecd8;
+      --dark-wood: #3e2723;
+      --gold: #c99738;
+      --vermilion: #9e2a2b;
+      --jade: #3f6a58;
+      --violet: #7d5e82;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--ivory);
+      color: var(--dark-wood);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--dark-wood);
+      color: var(--ivory);
+      padding: 24px 36px;
+      border-bottom: 4px solid var(--gold);
+    }
+    header h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: 0.5px; }
+    header p { margin: 0; color: #e0b85c; font-size: 14px; }
+    main { max-width: 1520px; margin: 0 auto; padding: 28px 36px 60px; }
+    h2 {
+      margin: 36px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      color: var(--vermilion);
+      font-size: 20px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .card {
+      background: #fffdf7;
+      border: 1.5px solid #cbb68e;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
+    }
+    .card img { width: 100%; display: block; }
+    .card .meta { padding: 12px 14px; font-size: 13px; }
+    .card .meta strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--dark-wood); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .alpha-box {
+      background-image:
+        linear-gradient(45deg, #dcd6c8 25%, transparent 25%),
+        linear-gradient(-45deg, #dcd6c8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #dcd6c8 75%),
+        linear-gradient(-45deg, transparent 75%, #dcd6c8 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #efebe0;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .alpha-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--jade);
+      color: #fff;
+      margin-right: 6px;
+    }
+    .badge.fg { background: var(--violet); }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HUẾ: MIỀN KÝ ỨC — BẢNG XEM TRƯỚC MỸ THUẬT (GIAI ĐOẠN 02)</h1>
+    <p>Gói tài nguyên vẽ tay 2D cao cấp đợt 1 — Chương 01: Hoàng thành Huế (10 Nhóm Tài nguyên + Mockup + Tách lớp PNG Trong suốt)</p>
+  </header>
+  <main>
+    <h2>1. Mockup Bối cảnh In-Game & Bảng Tổng hợp (Visual Preview Sheet)</h2>
+    <div class="hero-grid">
+      <div class="card">
+        <img src="./ch01_environment_mockup.jpg" alt="Mockup Hoàng thành Huế" />
+        <div class="meta"><strong>Mockup Môi trường In-Game (16:9)</strong>Trục Dũng Đạo: Ngọ Môn – Lầu Ngũ Phụng → Cầu Trung Đạo &amp; Hồ Thái Dịch → Sân Đại Triều Nghi → Điện Thái Hòa cùng tỷ lệ hai nhân vật học sinh.</div>
+      </div>
+      <div class="card">
+        <img src="./CH01_VISUAL_PREVIEW_SHEET.png" alt="Visual Preview Sheet" />
+        <div class="meta"><strong>Visual Preview Sheet (2400×1620)</strong>Tổng hợp trực quan 10 nhóm tài nguyên và kiểm chứng tách lớp alpha trên nền carô.</div>
+      </div>
+    </div>
+
+    <h2>2. 10 Nhóm Tài nguyên Gốc (Master Sheets — 1344×756)</h2>
+    <div class="grid-3">
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g01_ngomon_nguphung_sheet.jpg" alt="Nhóm 1" /><div class="meta"><strong>Nhóm 01 — Ngọ Môn &amp; Lầu Ngũ Phụng</strong>Nền đài chữ U 5 cửa tách riêng Lầu Ngũ Phụng 9 mái hoàng/thanh lưu ly.</div></div>
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g02_palace_corridor_wall_sheet.jpg" alt="Nhóm 2" /><div class="meta"><strong>Nhóm 02 — Điện Thái Hòa, Hành lang &amp; Tường cổ</strong>Mái trùng thiềm điệp ốc, hành lang Tả Vu và tường gạch vồ rêu phong.</div></div>
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g03_g04_ground_water_bridge_sheet.jpg" alt="Nhóm 3 & 4" /><div class="meta"><strong>Nhóm 03 &amp; 04 — Nền gạch, Hồ sen &amp; Cầu Trung Đạo</strong>Gạch Bát Tràng, đá thanh, 3 khung nước hồ Thái Dịch và Cầu Trung Đạo.</div></div>
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g05_g06_flora_props_ceramics_sheet.jpg" alt="Nhóm 5 & 6" /><div class="meta"><strong>Nhóm 05 &amp; 06 — Thực vật, Đạo cụ &amp; Họa tiết Gốm</strong>Cây sứ, phượng, bia đá, đỉnh đồng, bình phong, ngói lưu ly, pháp lam.</div></div>
+      <div class="card"><img src="../../public/assets/common/characters/g07_playable_students_sheet.jpg" alt="Nhóm 7" /><div class="meta"><strong>Nhóm 07 — Hai Nhân vật Học sinh</strong>Minh Khôi &amp; Thảo Nguyên đủ 4 hướng + tư thế chụp ảnh &amp; xem sổ tay.</div></div>
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g08_npcs_sheet.jpg" alt="Nhóm 8" /><div class="meta"><strong>Nhóm 08 — Ba NPC Chính</strong>Cô Lan Hương, Chú Bảo Sơn và Bác Trần Lâm (góc trước &amp; 3/4).</div></div>
+      <div class="card"><img src="../../public/assets/chapters/ch01_hoang_thanh/master/g09_dialogue_portraits_sheet.jpg" alt="Nhóm 9" /><div class="meta"><strong>Nhóm 09 — Chân dung Đối thoại</strong>5 chân dung vẽ tay đồng bộ cho 2 nhân vật chính và 3 NPC.</div></div>
+      <div class="card"><img src="../../public/assets/worldmap/g10a_title_background.jpg" alt="Nhóm 10A" /><div class="meta"><strong>Nhóm 10A — Tranh nền Màn hình Mở đầu</strong>Toàn cảnh Ngọ Môn nắng sớm, chừa không gian thoáng đặt logo game.</div></div>
+      <div class="card"><img src="../../public/assets/common/ui/g10b_hud_menu_ui_kit.jpg" alt="Nhóm 10B" /><div class="meta"><strong>Nhóm 10B — Bộ Vật liệu HUD &amp; Menu</strong>Giấy dó ngà ấm, khung sơn mài viền vàng cổ, Sổ tay Thực địa &amp; 6 biểu tượng.</div></div>
+    </div>
+
+    <h2>3. Kiểm chứng Tách lớp PNG Trong suốt (Ground / Architecture / Foreground / Characters)</h2>
+    <div class="alpha-grid">
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/architecture/arch_ngomon_base.png" alt="Ngọ Môn Base" /></div><div class="meta"><span class="badge">Layer 4</span><strong>Nền đài Ngọ Môn</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/foreground/fg_nguphung_pavilion_roof.png" alt="Lầu Ngũ Phụng" /></div><div class="meta"><span class="badge fg">Layer 10</span><strong>Lầu Ngũ Phụng (Che tiền cảnh)</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/architecture/arch_thaihoa_palace.png" alt="Điện Thái Hòa" /></div><div class="meta"><span class="badge">Layer 4</span><strong>Điện Thái Hòa</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/architecture/bridge_cau_trungdao.png" alt="Cầu Trung Đạo" /></div><div class="meta"><span class="badge">Layer 2/4</span><strong>Cầu Trung Đạo</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/props/veg_frangipani_tree.png" alt="Cây Sứ" /></div><div class="meta"><span class="badge fg">Layer 6/10</span><strong>Cây Sứ Cổ thụ</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/props/prop_mandarin_stele.png" alt="Bia Phẩm trật" /></div><div class="meta"><span class="badge">Layer 5/7</span><strong>Bia Đá Phẩm trật</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/common/characters/sprites/char_minhkhoi_front.png" alt="Minh Khôi" /></div><div class="meta"><span class="badge">Player 1</span><strong>Minh Khôi</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/common/characters/sprites/char_thaonguyen_front.png" alt="Thảo Nguyên" /></div><div class="meta"><span class="badge">Player 2</span><strong>Thảo Nguyên</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/npcs/npc_lanhuong_front.png" alt="Cô Lan Hương" /></div><div class="meta"><span class="badge">NPC 1</span><strong>Cô Lan Hương</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/npcs/npc_baoson_front.png" alt="Chú Bảo Sơn" /></div><div class="meta"><span class="badge">NPC 2</span><strong>Chú Bảo Sơn</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/npcs/npc_tranlam_front.png" alt="Bác Trần Lâm" /></div><div class="meta"><span class="badge">NPC 3</span><strong>Bác Trần Lâm</strong></div></div>
+      <div class="card"><div class="alpha-box"><img src="../../public/assets/chapters/ch01_hoang_thanh/sprites/portraits/portrait_minhkhoi.png" alt="Chân dung Minh Khôi" /></div><div class="meta"><span class="badge">Portrait</span><strong>Chân dung Minh Khôi</strong></div></div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+import Phaser from 'phaser';
+import { SCENE_KEYS } from '../../config/gameConfig';
+import { CH01_QUESTS } from '../../content/ch01Data';
+import { questEngine } from '../../systems/QuestEngine';
+import { saveSystem } from '../../systems/SaveSystem';
+import { audioManager } from '../audio/AudioManager';
+
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super(SCENE_KEYS.BOOT);
+  }
+
+  create(): void {
+    void this.bootstrap();
+  }
+
+  private async bootstrap(): Promise<void> {
+    await saveSystem.init();
+    const settings = await saveSystem.loadSettings();
+    audioManager.applySettings(settings);
+    questEngine.registerQuests(CH01_QUESTS);
+
+    this.registry.set('settings', settings);
+    this.scene.start(SCENE_KEYS.LOADING);
+  }
+}
