@@ -168,6 +168,7 @@ export class TestExplorationScene extends Phaser.Scene {
 
     this.cameraSystem.follow(this.player.sprite, this.settings);
     this.cameraSystem.fadeIn();
+    audioManager.startAmbientSoundscape();
 
     if (!this.scene.isActive(SCENE_KEYS.HUD)) {
       this.scene.launch(SCENE_KEYS.HUD);
@@ -187,6 +188,7 @@ export class TestExplorationScene extends Phaser.Scene {
     gameEvents.on(GAME_EVENTS.MINIGAME_COMPLETED, this.onPhaserMiniGameCompleted, this);
     gameEvents.on(GAME_EVENTS.MINIGAME_LAUNCH, this.launchPhaserMiniGame, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      audioManager.stopAmbientSoundscape();
       gameEvents.off(GAME_EVENTS.SETTINGS_UPDATED, this.onSettingsUpdated, this);
       gameEvents.off(GAME_EVENTS.TOUCH_MOVE, this.onTouchMove, this);
       gameEvents.off(GAME_EVENTS.TOUCH_ACTION, this.onTouchAction, this);
@@ -200,6 +202,10 @@ export class TestExplorationScene extends Phaser.Scene {
     };
     (window as unknown as Record<string, unknown>).__OPEN_WORLD_MAP__ = () => {
       this.openWorldMap();
+    };
+    (window as unknown as Record<string, unknown>).__SET_GRAPHICS_QUALITY__ = (mode: 'high' | 'optimized') => {
+      this.onSettingsUpdated({ ...this.settings, graphicsQuality: mode });
+      this.exposeTestState();
     };
 
     void this.saveProgress();
@@ -848,6 +854,8 @@ export class TestExplorationScene extends Phaser.Scene {
       discoveredHotspotsCount: this.discoveredHotspots.size,
       activeProfileId: saveSystem.getActiveProfileId(),
       completedMiniGames: Array.from(this.completedMiniGames),
+      atmosphereStats: this.atmosphere ? this.atmosphere.getActiveAtmosphereStats() : null,
+      fps: Math.round(this.game.loop.actualFps),
       questQ1Status: questEngine.getStatus('q01_bi_mat_nam_loi_di'),
       questQ4Status: questEngine.getStatus('q04_dau_vet_thoi_gian'),
       questQ5Status: questEngine.getStatus('q05_bao_ve_hoang_cung'),

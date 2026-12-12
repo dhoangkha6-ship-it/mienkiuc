@@ -30,6 +30,9 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
 export interface QualityPresetConfig {
   enableAmbientParticles: boolean;
   enableWaterAnimation: boolean;
+  enableSunbeamsAndGlow: boolean;
+  enableButterfliesAndBirds: boolean;
+  enableWaterReflections: boolean;
   cameraLerp: number;
   fadeDurationMs: number;
 }
@@ -38,12 +41,18 @@ export const QUALITY_PRESETS: Record<GraphicsQuality, QualityPresetConfig> = {
   high: {
     enableAmbientParticles: true,
     enableWaterAnimation: true,
+    enableSunbeamsAndGlow: true,
+    enableButterfliesAndBirds: true,
+    enableWaterReflections: true,
     cameraLerp: 0.1,
     fadeDurationMs: 420,
   },
   optimized: {
     enableAmbientParticles: false,
     enableWaterAnimation: true,
+    enableSunbeamsAndGlow: false,
+    enableButterfliesAndBirds: false,
+    enableWaterReflections: false,
     cameraLerp: 0.16,
     fadeDurationMs: 220,
   },
