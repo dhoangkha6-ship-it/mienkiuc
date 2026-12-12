@@ -103,6 +103,14 @@ export class LoadingScene extends Phaser.Scene {
       frameWidth: 192,
       frameHeight: 360,
     });
+    this.load.spritesheet('char_minhkhoi_walk8_sheet', `${sheets}/char_minhkhoi_walk8_sheet.png`, {
+      frameWidth: 192,
+      frameHeight: 360,
+    });
+    this.load.spritesheet('char_thaonguyen_walk8_sheet', `${sheets}/char_thaonguyen_walk8_sheet.png`, {
+      frameWidth: 192,
+      frameHeight: 360,
+    });
     this.load.image('char_minhkhoi_front', `${chars}/char_minhkhoi_front.png`);
     this.load.image('char_thaonguyen_front', `${chars}/char_thaonguyen_front.png`);
 

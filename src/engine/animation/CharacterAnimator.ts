@@ -20,6 +20,10 @@ export function getSheetKey(characterId: CharacterId): string {
   return characterId === 'minh_khoi' ? 'char_minhkhoi_sheet' : 'char_thaonguyen_sheet';
 }
 
+export function getWalk8SheetKey(characterId: CharacterId): string {
+  return characterId === 'minh_khoi' ? 'char_minhkhoi_walk8_sheet' : 'char_thaonguyen_walk8_sheet';
+}
+
 export function getAnimKey(
   characterId: CharacterId,
   state: CharacterAnimState,
@@ -36,8 +40,9 @@ export function registerCharacterAnimations(anims: Phaser.Animations.AnimationMa
 
   for (const charId of characters) {
     const sheetKey = getSheetKey(charId);
+    const walkSheetKey = getWalk8SheetKey(charId);
 
-    // 4 hướng Idle (hàng 0..3)
+    // 4 hướng Idle (hàng 0..3 từ sheet chuẩn)
     DIRECTIONS.forEach((dir, idx) => {
       const key = getAnimKey(charId, 'idle', dir);
       if (!anims.exists(key)) {
@@ -51,29 +56,29 @@ export function registerCharacterAnimations(anims: Phaser.Animations.AnimationMa
       }
     });
 
-    // 4 hướng Walk (hàng 4..7)
+    // 4 hướng Walk (sử dụng sheet 8 khung vẽ tay chuẩn 4 hướng x 8 frames)
     DIRECTIONS.forEach((dir, idx) => {
       const key = getAnimKey(charId, 'walk', dir);
       if (!anims.exists(key)) {
-        const start = (4 + idx) * 4;
+        const start = idx * 8;
         anims.create({
           key,
-          frames: anims.generateFrameNumbers(sheetKey, { start, end: start + 3 }),
-          frameRate: 10,
+          frames: anims.generateFrameNumbers(walkSheetKey, { start, end: start + 7 }),
+          frameRate: 12,
           repeat: -1,
         });
       }
     });
 
-    // 4 hướng Run (hàng 4..7 tốc độ cao)
+    // 4 hướng Run (tốc độ khung hình cao trên chu kỳ 8 bước tự nhiên)
     DIRECTIONS.forEach((dir, idx) => {
       const key = getAnimKey(charId, 'run', dir);
       if (!anims.exists(key)) {
-        const start = (4 + idx) * 4;
+        const start = idx * 8;
         anims.create({
           key,
-          frames: anims.generateFrameNumbers(sheetKey, { start, end: start + 3 }),
-          frameRate: 15,
+          frames: anims.generateFrameNumbers(walkSheetKey, { start, end: start + 7 }),
+          frameRate: 17,
           repeat: -1,
         });
       }

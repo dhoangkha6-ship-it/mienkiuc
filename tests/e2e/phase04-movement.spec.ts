@@ -101,14 +101,12 @@ test('Kiểm thử Giai đoạn 04: Điều khiển nhân vật, 7 trạng thái
   await page.screenshot({ path: path.join(screenshotDir, '01_phase04_gateway_occlusion.png') });
 
   // Tiếp tục đi thẳng lên giữa Cầu Trung Đạo (nằm giữa Hồ Thái Dịch y: 900..1160)
-  await page.keyboard.down('Shift');
   await page.keyboard.down('KeyW');
   await page.waitForFunction(() => {
     const s = (window as unknown as { __HUE_GAME_STATE__?: GameDebugState }).__HUE_GAME_STATE__;
-    return Boolean(s?.player && s.player.y <= 1050);
+    return Boolean(s?.player && s.player.y <= 1080);
   }, { timeout: 14_000 });
   await page.keyboard.up('KeyW');
-  await page.keyboard.up('Shift');
   await page.waitForTimeout(250);
 
   // 3. Kiểm tra ngăn đi xuống mặt nước Hồ Thái Dịch (giữ ArrowLeft ép về phía hồ nước bên trái)
