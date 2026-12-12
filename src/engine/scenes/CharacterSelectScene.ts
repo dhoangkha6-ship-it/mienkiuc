@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../../config/gameConfig';
 import { HUE_PALETTE, type CharacterId, type PlayMode } from '../../config/qualityPresets';
+import { questEngine } from '../../systems/QuestEngine';
 import { saveSystem } from '../../systems/SaveSystem';
 import { UIButton } from '../ui/UIButton';
 
@@ -108,6 +109,7 @@ export class CharacterSelectScene extends Phaser.Scene {
         settings.playMode = this.selectedMode;
         await saveSystem.saveSettings(settings);
         await saveSystem.clearAdventure();
+        questEngine.resetAll();
         this.scene.start(SCENE_KEYS.TEST_EXPLORATION, {
           characterId: this.selectedCharacter,
         });

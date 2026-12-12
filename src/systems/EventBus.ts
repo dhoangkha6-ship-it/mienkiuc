@@ -44,4 +44,13 @@ export const GAME_EVENTS = {
   DIALOGUE_CLOSED: 'dialogue:closed',
   QUEST_UPDATED: 'quest:updated',
   SAVE_COMPLETED: 'save:completed',
+  TOUCH_MOVE: 'input:touch-move',
+  TOUCH_ACTION: 'input:touch-action',
+  LOCKED_AREA_NOTICE: 'hud:locked-area-notice',
+  MINIMAP_INIT: 'hud:minimap-init',
+  MINIMAP_UPDATE: 'hud:minimap-update',
+  MINIMAP_TOGGLE: 'hud:minimap-toggle',
+  JOURNAL_TOGGLE: 'hud:journal-toggle',
+  TOAST_NOTICE: 'hud:toast-notice',
+  OVERLAY_OPEN_CHANGED: 'hud:overlay-open-changed',
 } as const;

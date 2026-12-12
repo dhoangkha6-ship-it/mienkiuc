@@ -1,0 +1,211 @@
+{
+  "compressionlevel": -1,
+  "height": 32,
+  "width": 38,
+  "tileheight": 64,
+  "tilewidth": 64,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "type": "map",
+  "version": "1.10",
+  "properties": [
+    { "name": "mapId", "type": "string", "value": "ch01_imperial_courtyard" },
+    { "name": "chapterId", "type": "string", "value": "ch01_hoang_thanh" },
+    { "name": "displayName", "type": "string", "value": "Hoàng thành Huế — Trục Dũng Đạo" },
+    { "name": "worldWidth", "type": "int", "value": 2400 },
+    { "name": "worldHeight", "type": "int", "value": 2000 },
+    { "name": "adaptationNote", "type": "string", "value": "Phục dựng giáo dục: Tỷ lệ khoảng cách dọc trục Dũng Đạo được rút gọn hợp lý cho bản đồ RPG 2D." }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "01_Ground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 101, "name": "courtyard_bricks", "type": "tile_fill", "x": 0, "y": 0, "width": 2400, "height": 2000, "properties": [{ "name": "texture", "type": "string", "value": "ground_battrang_tiles" }] }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02_Walkable_Paths",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 201, "name": "dung_dao_axis", "type": "path_strip", "x": 1200, "y": 540, "width": 240, "height": 1380, "properties": [{ "name": "texture", "type": "string", "value": "ground_bluestone_path" }, { "name": "stepY", "type": "int", "value": 92 }] },
+        { "id": 202, "name": "thaihoa_stairs", "type": "sprite", "x": 1200, "y": 575, "properties": [{ "name": "texture", "type": "string", "value": "ground_stone_stairs" }, { "name": "scale", "type": "float", "value": 0.76 }] },
+        { "id": 203, "name": "cau_trungdao", "type": "sprite", "x": 1200, "y": 1030, "properties": [{ "name": "texture", "type": "string", "value": "bridge_cau_trungdao" }, { "name": "scale", "type": "float", "value": 0.94 }] },
+        { "id": 210, "name": "zone_arrival", "type": "local_zone", "x": 400, "y": 1620, "width": 1600, "height": 340, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Khu vực Đón khách" }] },
+        { "id": 211, "name": "zone_ngomon", "type": "local_zone", "x": 540, "y": 1190, "width": 1320, "height": 430, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Cổng & Quảng trường Ngọ Môn" }] },
+        { "id": 212, "name": "zone_bridge", "type": "local_zone", "x": 1080, "y": 890, "width": 240, "height": 300, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Hồ Thái Dịch & Cầu Trung Đạo" }] },
+        { "id": 213, "name": "zone_daitrieu", "type": "local_zone", "x": 760, "y": 460, "width": 880, "height": 430, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Sân Đại Triều Nghi & Điện Thái Hòa" }] },
+        { "id": 214, "name": "zone_tavu_west", "type": "local_zone", "x": 200, "y": 460, "width": 560, "height": 430, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Khu Khám phá Tả Vu" }] },
+        { "id": 215, "name": "zone_huuvu_east", "type": "local_zone", "x": 1640, "y": 460, "width": 560, "height": 430, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Hoàng thành Huế — Khu Khám phá Hữu Vu" }] }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03_Water",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 301, "name": "pond_thaidich_left", "type": "water_rect", "x": 120, "y": 900, "width": 960, "height": 260, "properties": [{ "name": "texture", "type": "string", "value": "water_thaidich_f1" }] },
+        { "id": 302, "name": "pond_thaidich_right", "type": "water_rect", "x": 1320, "y": 900, "width": 960, "height": 260, "properties": [{ "name": "texture", "type": "string", "value": "water_thaidich_f1" }] }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "04_Buildings",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 401, "name": "ngomon_base", "type": "building", "x": 1200, "y": 1355, "properties": [{ "name": "texture", "type": "string", "value": "arch_ngomon_base" }, { "name": "scale", "type": "float", "value": 0.92 }, { "name": "originY", "type": "float", "value": 0.78 }, { "name": "depthY", "type": "int", "value": 1315 }, { "name": "shadowW", "type": "int", "value": 820 }, { "name": "shadowH", "type": "int", "value": 90 }] },
+        { "id": 402, "name": "thaihoa_palace", "type": "building", "x": 1200, "y": 445, "properties": [{ "name": "texture", "type": "string", "value": "arch_thaihoa_palace" }, { "name": "scale", "type": "float", "value": 0.86 }, { "name": "originY", "type": "float", "value": 0.85 }, { "name": "shadowW", "type": "int", "value": 600 }, { "name": "shadowH", "type": "int", "value": 85 }] },
+        { "id": 403, "name": "tavu_corridor", "type": "building", "x": 500, "y": 560, "properties": [{ "name": "texture", "type": "string", "value": "arch_tavu_corridor" }, { "name": "scale", "type": "float", "value": 0.76 }, { "name": "originY", "type": "float", "value": 0.82 }, { "name": "shadowW", "type": "int", "value": 390 }, { "name": "shadowH", "type": "int", "value": 60 }] },
+        { "id": 404, "name": "huuvu_corridor", "type": "building", "x": 1900, "y": 560, "properties": [{ "name": "texture", "type": "string", "value": "arch_tavu_corridor" }, { "name": "scale", "type": "float", "value": 0.76 }, { "name": "originY", "type": "float", "value": 0.82 }, { "name": "flipX", "type": "bool", "value": true }, { "name": "shadowW", "type": "int", "value": 390 }, { "name": "shadowH", "type": "int", "value": 60 }] },
+        { "id": 405, "name": "wall_west", "type": "building", "x": 340, "y": 1340, "properties": [{ "name": "texture", "type": "string", "value": "arch_palace_wall" }, { "name": "scale", "type": "float", "value": 0.68 }, { "name": "originY", "type": "float", "value": 0.85 }] },
+        { "id": 406, "name": "wall_east", "type": "building", "x": 2060, "y": 1340, "properties": [{ "name": "texture", "type": "string", "value": "arch_palace_wall" }, { "name": "scale", "type": "float", "value": 0.68 }, { "name": "originY", "type": "float", "value": 0.85 }] }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05_Vegetation",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 501, "name": "frangipani_sw", "type": "foliage", "x": 540, "y": 1540, "properties": [{ "name": "texture", "type": "string", "value": "veg_frangipani_tree" }, { "name": "scale", "type": "float", "value": 0.74 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 502, "name": "frangipani_se", "type": "foliage", "x": 1860, "y": 1540, "properties": [{ "name": "texture", "type": "string", "value": "veg_frangipani_tree" }, { "name": "scale", "type": "float", "value": 0.74 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 503, "name": "poinciana_nw", "type": "foliage", "x": 420, "y": 800, "properties": [{ "name": "texture", "type": "string", "value": "veg_poinciana_tree" }, { "name": "scale", "type": "float", "value": 0.78 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 504, "name": "poinciana_ne", "type": "foliage", "x": 1980, "y": 800, "properties": [{ "name": "texture", "type": "string", "value": "veg_poinciana_tree" }, { "name": "scale", "type": "float", "value": 0.78 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 505, "name": "bush_sw", "type": "foliage", "x": 740, "y": 1680, "properties": [{ "name": "texture", "type": "string", "value": "veg_garden_bushes" }, { "name": "scale", "type": "float", "value": 0.56 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 506, "name": "bush_se", "type": "foliage", "x": 1660, "y": 1680, "properties": [{ "name": "texture", "type": "string", "value": "veg_garden_bushes" }, { "name": "scale", "type": "float", "value": 0.56 }, { "name": "sway", "type": "bool", "value": true }] }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06_Decorations",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 601, "name": "stele_van_1", "type": "prop", "x": 990, "y": 660, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 602, "name": "stele_van_2", "type": "prop", "x": 990, "y": 740, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 603, "name": "stele_van_3", "type": "prop", "x": 990, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 604, "name": "stele_vo_1", "type": "prop", "x": 1410, "y": 660, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 605, "name": "stele_vo_2", "type": "prop", "x": 1410, "y": 740, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 606, "name": "stele_vo_3", "type": "prop", "x": 1410, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "prop_mandarin_stele" }, { "name": "scale", "type": "float", "value": 0.36 }] },
+        { "id": 607, "name": "cauldron_left", "type": "prop", "x": 1035, "y": 540, "properties": [{ "name": "texture", "type": "string", "value": "prop_bronze_cauldron" }, { "name": "scale", "type": "float", "value": 0.38 }] },
+        { "id": 608, "name": "cauldron_right", "type": "prop", "x": 1365, "y": 540, "properties": [{ "name": "texture", "type": "string", "value": "prop_bronze_cauldron" }, { "name": "scale", "type": "float", "value": 0.38 }] },
+        { "id": 609, "name": "lantern_arrival_l", "type": "prop", "x": 960, "y": 1730, "properties": [{ "name": "texture", "type": "string", "value": "prop_stone_lantern" }, { "name": "scale", "type": "float", "value": 0.44 }] },
+        { "id": 610, "name": "lantern_arrival_r", "type": "prop", "x": 1440, "y": 1730, "properties": [{ "name": "texture", "type": "string", "value": "prop_stone_lantern" }, { "name": "scale", "type": "float", "value": 0.44 }] },
+        { "id": 611, "name": "binh_phong_tavu", "type": "prop", "x": 740, "y": 640, "properties": [{ "name": "texture", "type": "string", "value": "prop_binh_phong" }, { "name": "scale", "type": "float", "value": 0.56 }] },
+        { "id": 612, "name": "bonsai_huuvu", "type": "prop", "x": 1680, "y": 640, "properties": [{ "name": "texture", "type": "string", "value": "prop_bonsai_pot" }, { "name": "scale", "type": "float", "value": 0.44 }] },
+        { "id": 613, "name": "flag_arrival_l", "type": "imperial_flag", "x": 1045, "y": 1650 },
+        { "id": 614, "name": "flag_arrival_r", "type": "imperial_flag", "x": 1355, "y": 1650 },
+        { "id": 615, "name": "flag_courtyard_l", "type": "imperial_flag", "x": 860, "y": 580 },
+        { "id": 616, "name": "flag_courtyard_r", "type": "imperial_flag", "x": 1540, "y": 580 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "07_Interactive_Objects",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 701, "name": "hs_ngomon", "type": "hotspot", "x": 1200, "y": 1350, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ngomon" }] },
+        { "id": 702, "name": "hs_cau_trungdao", "type": "hotspot", "x": 1200, "y": 1030, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_cau_trungdao" }] },
+        { "id": 703, "name": "hs_thaihoa", "type": "hotspot", "x": 1200, "y": 630, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_thaihoa" }] },
+        { "id": 704, "name": "hs_binh_phong", "type": "hotspot", "x": 740, "y": 690, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_binh_phong" }] },
+        { "id": 705, "name": "hs_huuvu_ceramics", "type": "hotspot", "x": 1680, "y": 690, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_huuvu_ceramics" }] }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "08_Foreground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 801, "name": "nguphung_roof", "type": "occlusion_roof", "x": 1215, "y": 1195, "properties": [{ "name": "texture", "type": "string", "value": "fg_nguphung_pavilion_roof" }, { "name": "scale", "type": "float", "value": 0.84 }, { "name": "fadeMinX", "type": "int", "value": 890 }, { "name": "fadeMaxX", "type": "int", "value": 1530 }, { "name": "fadeMinY", "type": "int", "value": 1140 }, { "name": "fadeMaxY", "type": "int", "value": 1340 }] }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "09_Collision",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 901, "name": "water_left", "type": "water", "x": 80, "y": 900, "width": 1005, "height": 260, "polygon": [{ "x": 0, "y": 0 }, { "x": 1005, "y": 0 }, { "x": 1005, "y": 260 }, { "x": 0, "y": 260 }] },
+        { "id": 902, "name": "water_right", "type": "water", "x": 1315, "y": 900, "width": 1005, "height": 260, "polygon": [{ "x": 0, "y": 0 }, { "x": 1005, "y": 0 }, { "x": 1005, "y": 260 }, { "x": 0, "y": 260 }] },
+        { "id": 903, "name": "ngomon_wing_left", "type": "obstacle", "x": 760, "y": 1265, "width": 340, "height": 110, "polygon": [{ "x": 0, "y": 15 }, { "x": 340, "y": 0 }, { "x": 340, "y": 110 }, { "x": 20, "y": 110 }] },
+        { "id": 904, "name": "ngomon_wing_right", "type": "obstacle", "x": 1300, "y": 1265, "width": 340, "height": 110, "polygon": [{ "x": 0, "y": 0 }, { "x": 340, "y": 15 }, { "x": 320, "y": 110 }, { "x": 0, "y": 110 }] },
+        { "id": 905, "name": "thaihoa_palace_body", "type": "obstacle", "x": 920, "y": 180, "width": 560, "height": 300 },
+        { "id": 906, "name": "tavu_body", "type": "obstacle", "x": 310, "y": 410, "width": 380, "height": 165 },
+        { "id": 907, "name": "huuvu_body", "type": "obstacle", "x": 1710, "y": 410, "width": 380, "height": 165 },
+        { "id": 908, "name": "wall_left_col", "type": "obstacle", "x": 175, "y": 1250, "width": 330, "height": 115 },
+        { "id": 909, "name": "wall_right_col", "type": "obstacle", "x": 1895, "y": 1250, "width": 330, "height": 115 },
+        { "id": 910, "name": "binh_phong_col", "type": "obstacle", "x": 680, "y": 595, "width": 120, "height": 58 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "10_Doorway_Triggers",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 1001,
+          "name": "door_thaihoa_enter",
+          "type": "doorway",
+          "x": 1200,
+          "y": 530,
+          "width": 160,
+          "height": 70,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Bước vào Khu tham quan Điện Thái Hòa" },
+            { "name": "targetMap", "type": "string", "value": "ch01_thaihoa_hall" },
+            { "name": "targetSpawn", "type": "string", "value": "spawn_from_courtyard" }
+          ]
+        },
+        {
+          "id": 1002,
+          "name": "exit_imperial_city",
+          "type": "exit_menu",
+          "x": 1200,
+          "y": 1910,
+          "width": 220,
+          "height": 70,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Rời Hoàng thành Huế (Về Màn hình Chính)" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "11_NPC_Spawn_Points",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 1101, "name": "spawn_arrival", "type": "player_spawn", "x": 1200, "y": 1760 },
+        { "id": 1102, "name": "spawn_from_thaihoa", "type": "player_spawn", "x": 1200, "y": 605 },
+        { "id": 1103, "name": "npc_lan_huong", "type": "npc_spawn", "x": 1020, "y": 1520 },
+        { "id": 1104, "name": "npc_minh_quan", "type": "npc_spawn", "x": 1410, "y": 1480 },
+        { "id": 1105, "name": "npc_bao_son", "type": "npc_spawn", "x": 1455, "y": 790 },
+        { "id": 1106, "name": "npc_tran_lam", "type": "npc_spawn", "x": 930, "y": 780 },
+        { "id": 1107, "name": "npc_minh_tin", "type": "npc_spawn", "x": 1755, "y": 740 },
+        { "id": 1108, "name": "npc_thu_ha", "type": "npc_spawn", "x": 640, "y": 760 }
+      ]
+    }
+  ]
+}

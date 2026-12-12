@@ -17,9 +17,12 @@ export interface SaveSlotData {
   slotId: string;
   characterId: CharacterId;
   chapterId: string;
+  mapId?: string;
   playerX: number;
   playerY: number;
   discoveredHotspotIds: string[];
+  npcTalkCounts?: Record<string, number>;
+  capturedPhotos?: Array<{ zoneId: string; zoneName: string; capturedAt: string }>;
   quests: Record<string, QuestProgressRecord>;
   updatedAt: string;
 }

@@ -1,0 +1,166 @@
+{
+  "compressionlevel": -1,
+  "height": 18,
+  "width": 30,
+  "tileheight": 64,
+  "tilewidth": 64,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "type": "map",
+  "version": "1.10",
+  "properties": [
+    { "name": "mapId", "type": "string", "value": "ch01_thaihoa_hall" },
+    { "name": "chapterId", "type": "string", "value": "ch01_hoang_thanh" },
+    { "name": "displayName", "type": "string", "value": "Điện Thái Hòa — Khu Tham quan Di sản (Phục dựng giáo dục)" },
+    { "name": "worldWidth", "type": "int", "value": 1920 },
+    { "name": "worldHeight", "type": "int", "value": 1120 },
+    { "name": "adaptationNote", "type": "string", "value": "Phục dựng giáo dục: Không gian hành lang tham quan nội điện Điện Thái Hòa có ranh giới bảo vệ khu vực Ngai Vàng." }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "01_Ground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 101, "name": "hall_floor", "type": "tile_fill", "x": 0, "y": 0, "width": 1920, "height": 1120, "properties": [{ "name": "texture", "type": "string", "value": "ground_battrang_tiles" }] }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02_Walkable_Paths",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 201, "name": "hall_axis", "type": "path_strip", "x": 960, "y": 540, "width": 240, "height": 520, "properties": [{ "name": "texture", "type": "string", "value": "ground_bluestone_path" }, { "name": "stepY", "type": "int", "value": 92 }] },
+        { "id": 210, "name": "zone_thaihoa_interior", "type": "local_zone", "x": 320, "y": 240, "width": 1280, "height": 760, "properties": [{ "name": "zoneLabel", "type": "string", "value": "Điện Thái Hòa — Không gian Tham quan (Phục dựng giáo dục)" }] }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03_Water",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": []
+    },
+    {
+      "id": 4,
+      "name": "04_Buildings",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 401, "name": "inner_corridor_w", "type": "building", "x": 540, "y": 330, "properties": [{ "name": "texture", "type": "string", "value": "arch_tavu_corridor" }, { "name": "scale", "type": "float", "value": 0.72 }, { "name": "originY", "type": "float", "value": 0.8 }] },
+        { "id": 402, "name": "inner_corridor_e", "type": "building", "x": 1380, "y": 330, "properties": [{ "name": "texture", "type": "string", "value": "arch_tavu_corridor" }, { "name": "scale", "type": "float", "value": 0.72 }, { "name": "originY", "type": "float", "value": 0.8 }, { "name": "flipX", "type": "bool", "value": true }] },
+        { "id": 403, "name": "inner_wall_w", "type": "building", "x": 380, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "arch_palace_wall" }, { "name": "scale", "type": "float", "value": 0.65 }, { "name": "originY", "type": "float", "value": 0.85 }] },
+        { "id": 404, "name": "inner_wall_e", "type": "building", "x": 1540, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "arch_palace_wall" }, { "name": "scale", "type": "float", "value": 0.65 }, { "name": "originY", "type": "float", "value": 0.85 }] }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05_Vegetation",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 501, "name": "bonsai_inner_l", "type": "foliage", "x": 610, "y": 620, "properties": [{ "name": "texture", "type": "string", "value": "prop_bonsai_pot" }, { "name": "scale", "type": "float", "value": 0.52 }, { "name": "sway", "type": "bool", "value": false }] },
+        { "id": 502, "name": "bonsai_inner_r", "type": "foliage", "x": 1310, "y": 620, "properties": [{ "name": "texture", "type": "string", "value": "prop_bonsai_pot" }, { "name": "scale", "type": "float", "value": 0.52 }, { "name": "sway", "type": "bool", "value": false }] }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06_Decorations",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 601, "name": "throne_screen_center", "type": "prop", "x": 960, "y": 395, "properties": [{ "name": "texture", "type": "string", "value": "prop_binh_phong" }, { "name": "scale", "type": "float", "value": 0.82 }] },
+        { "id": 602, "name": "cauldron_inner_l", "type": "prop", "x": 740, "y": 460, "properties": [{ "name": "texture", "type": "string", "value": "prop_bronze_cauldron" }, { "name": "scale", "type": "float", "value": 0.44 }] },
+        { "id": 603, "name": "cauldron_inner_r", "type": "prop", "x": 1180, "y": 460, "properties": [{ "name": "texture", "type": "string", "value": "prop_bronze_cauldron" }, { "name": "scale", "type": "float", "value": 0.44 }] },
+        { "id": 604, "name": "lantern_inner_l", "type": "prop", "x": 780, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "prop_stone_lantern" }, { "name": "scale", "type": "float", "value": 0.45 }] },
+        { "id": 605, "name": "lantern_inner_r", "type": "prop", "x": 1140, "y": 820, "properties": [{ "name": "texture", "type": "string", "value": "prop_stone_lantern" }, { "name": "scale", "type": "float", "value": 0.45 }] }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "07_Interactive_Objects",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 701, "name": "hs_thaihoa_throne_zone", "type": "hotspot", "x": 960, "y": 545, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_thaihoa_throne_zone" }] },
+        { "id": 702, "name": "hs_nhat_thi_nhat_hoa", "type": "hotspot", "x": 720, "y": 640, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_nhat_thi_nhat_hoa" }] }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "08_Foreground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": []
+    },
+    {
+      "id": 9,
+      "name": "09_Collision",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 901,
+          "name": "throne_conservation_barrier",
+          "type": "locked",
+          "x": 720,
+          "y": 240,
+          "width": 480,
+          "height": 245,
+          "properties": [
+            { "name": "lockedMessage", "type": "string", "value": "Vùng bảo tồn Ngai Vàng — Vui lòng đứng ngoài ranh giới bảo vệ để quan sát di sản!" }
+          ]
+        },
+        { "id": 902, "name": "hall_wall_left", "type": "obstacle", "x": 160, "y": 140, "width": 280, "height": 840 },
+        { "id": 903, "name": "hall_wall_right", "type": "obstacle", "x": 1480, "y": 140, "width": 280, "height": 840 },
+        { "id": 904, "name": "hall_wall_north", "type": "obstacle", "x": 280, "y": 80, "width": 1360, "height": 170 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "10_Doorway_Triggers",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 1001,
+          "name": "door_thaihoa_exit",
+          "type": "doorway",
+          "x": 960,
+          "y": 995,
+          "width": 220,
+          "height": 75,
+          "properties": [
+            { "name": "label", "type": "string", "value": "Ra ngoài Sân Đại Triều Nghi" },
+            { "name": "targetMap", "type": "string", "value": "ch01_imperial_courtyard" },
+            { "name": "targetSpawn", "type": "string", "value": "spawn_from_thaihoa" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "11_NPC_Spawn_Points",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 1101, "name": "spawn_from_courtyard", "type": "player_spawn", "x": 960, "y": 880 },
+        { "id": 1102, "name": "npc_bao_son", "type": "npc_spawn", "x": 1200, "y": 690 }
+      ]
+    }
+  ]
+}

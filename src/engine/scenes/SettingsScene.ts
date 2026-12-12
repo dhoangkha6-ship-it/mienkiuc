@@ -31,7 +31,7 @@ export class SettingsScene extends Phaser.Scene {
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x120d0b, 0.78);
 
     const panelW = 860;
-    const panelH = 740;
+    const panelH = 810;
     const cx = GAME_WIDTH / 2;
     const cy = GAME_HEIGHT / 2;
 
@@ -39,7 +39,7 @@ export class SettingsScene extends Phaser.Scene {
     this.add.rectangle(cx, cy, panelW - 18, panelH - 18).setStrokeStyle(1, HUE_PALETTE.goldBright, 0.45);
 
     this.add
-      .text(cx, cy - 310, 'CÀI ĐẶT TRÒ CHƠI & TIẾP CẬN', {
+      .text(cx, cy - 345, 'CÀI ĐẶT TRÒ CHƠI & TIẾP CẬN', {
         fontFamily: '"Times New Roman", "Segoe UI", serif',
         fontSize: '38px',
         fontStyle: 'bold',
@@ -47,8 +47,8 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    let rowY = cy - 210;
-    const rowStep = 82;
+    let rowY = cy - 245;
+    const rowStep = 78;
 
     const qualityBtn = this.createToggleRow(
       cx,
@@ -108,10 +108,22 @@ export class SettingsScene extends Phaser.Scene {
       }
     );
 
+    rowY += rowStep;
+    const touchBtn = this.createToggleRow(
+      cx,
+      rowY,
+      'Điều khiển cảm ứng (Touch Joystick)',
+      this.draft.touchControls ? 'Đang bật' : 'Đang tắt',
+      () => {
+        this.draft.touchControls = !this.draft.touchControls;
+        touchBtn.setLabel(this.draft.touchControls ? 'Đang bật' : 'Đang tắt');
+      }
+    );
+
     // Nút Lưu & Đóng
     new UIButton(this, {
       x: cx,
-      y: cy + 290,
+      y: cy + 325,
       width: 340,
       height: 64,
       label: 'Lưu & Quay lại',

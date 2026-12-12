@@ -81,6 +81,7 @@ export class MainMenuScene extends Phaser.Scene {
         if (saved) {
           this.scene.start(SCENE_KEYS.TEST_EXPLORATION, {
             characterId: saved.characterId,
+            mapId: saved.mapId ?? 'ch01_imperial_courtyard',
             resumeData: saved,
           });
         }

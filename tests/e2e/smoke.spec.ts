@@ -102,18 +102,16 @@ test('Smoke test Giai đoạn 03: Khởi động, Menu, Chọn nhân vật, Khá
   expect(dialogueOpened).toBe(true);
   await page.screenshot({ path: path.join(screenshotDir, '04_interaction_dialogue.png') });
 
-  // Đóng hộp thoại (nhấn Esc) và mở Menu Tạm dừng (nhấn Esc lần 2)
+  // Đóng hộp thoại (nhấn Esc) và mở Menu Tạm dừng (nhấp nút HUD Tạm dừng)
   await page.keyboard.down('Escape');
-  await page.waitForTimeout(160);
+  await page.waitForTimeout(200);
   await page.keyboard.up('Escape');
   await page.waitForTimeout(250);
-  await page.keyboard.down('Escape');
-  await page.waitForTimeout(160);
-  await page.keyboard.up('Escape');
+  await clickGameCoord(page, 1795, 56);
   await page.waitForFunction(() => {
     const g = (window as unknown as { __PHASER_GAME__?: { scene: { isActive: (k: string) => boolean } } }).__PHASER_GAME__;
     return Boolean(g && g.scene.isActive('PauseScene'));
-  }, { timeout: 5_000 });
+  }, { timeout: 8_000 });
   await page.waitForTimeout(250);
 
   // Mở Cài đặt từ Menu Tạm dừng (tọa độ 960, 645)

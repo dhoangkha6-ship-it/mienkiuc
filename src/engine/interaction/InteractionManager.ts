@@ -5,6 +5,7 @@ export interface InteractableTarget {
   label: string;
   x: number;
   y: number;
+  getPosition?: () => { x: number; y: number };
   radius: number;
   onInteract: () => void;
 }
@@ -22,7 +23,10 @@ export class InteractionManager {
     let bestDist = Number.POSITIVE_INFINITY;
 
     for (const target of this.targets) {
-      const dist = Math.hypot(target.x - playerX, target.y - playerY);
+      const pos = target.getPosition ? target.getPosition() : { x: target.x, y: target.y };
+      target.x = pos.x;
+      target.y = pos.y;
+      const dist = Math.hypot(pos.x - playerX, pos.y - playerY);
       if (dist <= target.radius && dist < bestDist) {
         bestDist = dist;
         nearest = target;
@@ -43,5 +47,9 @@ export class InteractionManager {
 
   getActiveTarget(): InteractableTarget | null {
     return this.activeTarget;
+  }
+
+  getTargets(): InteractableTarget[] {
+    return this.targets;
   }
 }

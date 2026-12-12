@@ -50,6 +50,11 @@ export class LoadingScene extends Phaser.Scene {
       percentText.setText(`${Math.round(value * 100)}%`);
     });
 
+    // Bản đồ chuẩn Tiled JSON 11 lớp (Chương 01: Hoàng thành Huế & Nội điện Điện Thái Hòa)
+    const ch01Maps = 'assets/chapters/ch01_hoang_thanh/maps';
+    this.load.json('map_ch01_imperial_courtyard', `${ch01Maps}/ch01_imperial_courtyard.json`);
+    this.load.json('map_ch01_thaihoa_hall', `${ch01Maps}/ch01_thaihoa_hall.json`);
+
     // Nạp toàn bộ tài nguyên mỹ thuật đã kiểm duyệt từ Giai đoạn 02
     this.load.image('bg_title_hue', 'assets/worldmap/g10a_title_background.jpg');
 
@@ -80,23 +85,36 @@ export class LoadingScene extends Phaser.Scene {
     this.load.image('prop_stone_lantern', `${ch01}/props/prop_stone_lantern.png`);
     this.load.image('prop_binh_phong', `${ch01}/props/prop_binh_phong.png`);
 
-    // Hai nhân vật học sinh (4 hướng)
+    // Hai nhân vật học sinh (Sprite Sheet 36 khung hình 192x360 + ảnh tĩnh chọn nhân vật)
     const chars = 'assets/common/characters/sprites';
-    for (const dir of ['front', 'back', 'left', 'right']) {
-      this.load.image(`char_minhkhoi_${dir}`, `${chars}/char_minhkhoi_${dir}.png`);
-      this.load.image(`char_thaonguyen_${dir}`, `${chars}/char_thaonguyen_${dir}.png`);
-    }
+    const sheets = 'assets/common/characters/sheets';
+    this.load.spritesheet('char_minhkhoi_sheet', `${sheets}/char_minhkhoi_sheet.png`, {
+      frameWidth: 192,
+      frameHeight: 360,
+    });
+    this.load.spritesheet('char_thaonguyen_sheet', `${sheets}/char_thaonguyen_sheet.png`, {
+      frameWidth: 192,
+      frameHeight: 360,
+    });
+    this.load.image('char_minhkhoi_front', `${chars}/char_minhkhoi_front.png`);
+    this.load.image('char_thaonguyen_front', `${chars}/char_thaonguyen_front.png`);
 
-    // NPC & Chân dung đối thoại
+    // 6 NPC & Chân dung đối thoại Chương 01
     this.load.image('npc_lanhuong_front', `${ch01}/npcs/npc_lanhuong_front.png`);
     this.load.image('npc_baoson_front', `${ch01}/npcs/npc_baoson_front.png`);
     this.load.image('npc_tranlam_front', `${ch01}/npcs/npc_tranlam_front.png`);
+    this.load.image('npc_minhquan_front', `${ch01}/npcs/npc_minhquan_front.png`);
+    this.load.image('npc_minhtin_front', `${ch01}/npcs/npc_minhtin_front.png`);
+    this.load.image('npc_thuha_front', `${ch01}/npcs/npc_thuha_front.png`);
 
     this.load.image('portrait_minhkhoi', `${ch01}/portraits/portrait_minhkhoi.png`);
     this.load.image('portrait_thaonguyen', `${ch01}/portraits/portrait_thaonguyen.png`);
     this.load.image('portrait_lanhuong', `${ch01}/portraits/portrait_lanhuong.png`);
     this.load.image('portrait_baoson', `${ch01}/portraits/portrait_baoson.png`);
     this.load.image('portrait_tranlam', `${ch01}/portraits/portrait_tranlam.png`);
+    this.load.image('portrait_minhquan', `${ch01}/portraits/portrait_minhquan.png`);
+    this.load.image('portrait_minhtin', `${ch01}/portraits/portrait_minhtin.png`);
+    this.load.image('portrait_thuha', `${ch01}/portraits/portrait_thuha.png`);
   }
 
   create(): void {

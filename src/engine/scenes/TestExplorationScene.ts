@@ -1,63 +1,89 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../../config/gameConfig';
+import { SCENE_KEYS } from '../../config/gameConfig';
 import {
   HUE_PALETTE,
   QUALITY_PRESETS,
-  TEXT_SIZE_SCALE,
   type CharacterId,
   type UserSettings,
 } from '../../config/qualityPresets';
 import {
-  AUTHENTICITY_BADGE_LABELS,
   CH01_HOTSPOTS,
   CH01_METADATA,
   CH01_NPCS,
 } from '../../content/ch01Data';
 import type { AuthenticityLevel } from '../../content/types';
+import {
+  dialogueEngine,
+  type DialogueAction,
+  type DialogueChoice,
+  type DialogueNode,
+  type DialogueRuntimeContext,
+} from '../../systems/DialogueEngine';
 import { GAME_EVENTS, gameEvents } from '../../systems/EventBus';
 import { questEngine } from '../../systems/QuestEngine';
 import { saveSystem, type SaveSlotData } from '../../systems/SaveSystem';
 import { audioManager } from '../audio/AudioManager';
 import { CameraSystem } from '../camera/CameraSystem';
 import { CollisionSystem } from '../collision/CollisionSystem';
+import { AtmosphereSystem } from '../effects/AtmosphereSystem';
+import { NPCEntity } from '../entities/NPCEntity';
 import { PlayerController } from '../entities/PlayerController';
 import { InputManager } from '../input/InputManager';
 import { InteractionManager } from '../interaction/InteractionManager';
+import {
+  TiledMapLoader,
+  type LoadedMapResult,
+  type TiledMapData,
+} from '../map/TiledMapLoader';
+import { DialogueBox } from '../ui/DialogueBox';
+import { FieldJournalOverlay, type CapturedPhotoEntry } from '../ui/FieldJournalOverlay';
+import { QuestMiniGameOverlay, type MiniGameId } from '../ui/QuestMiniGameOverlay';
 
 interface ExplorationInitData {
   characterId?: CharacterId;
+  mapId?: string;
+  spawnName?: string;
   resumeData?: SaveSlotData;
 }
 
-interface DialoguePayload {
+interface ActiveDialogueSession {
+  npcId?: string;
   speaker: string;
   role: string;
+  isFictionalGuide?: boolean;
   portraitKey?: string;
-  authenticityLevel: AuthenticityLevel;
-  lines: string[];
-  citations?: string;
+  node: DialogueNode;
+  pageIndex: number;
 }
 
 export class TestExplorationScene extends Phaser.Scene {
   private characterId: CharacterId = 'minh_khoi';
+  private currentMapId = 'ch01_imperial_courtyard';
+  private spawnName = 'spawn_arrival';
   private settings!: UserSettings;
   private inputManager!: InputManager;
   private collisionSystem!: CollisionSystem;
   private cameraSystem!: CameraSystem;
   private interactionManager!: InteractionManager;
+  private atmosphere!: AtmosphereSystem;
+  private loadedMap!: LoadedMapResult;
   private player!: PlayerController;
+  private dialogueBox!: DialogueBox;
+  private fieldJournal!: FieldJournalOverlay;
+  private miniGameOverlay!: QuestMiniGameOverlay;
 
-  private nguPhungRoof!: Phaser.GameObjects.Image;
-  private waterTiles: Phaser.GameObjects.TileSprite[] = [];
+  private npcs: NPCEntity[] = [];
   private waterAnimTimer = 0;
   private waterFrameIndex = 0;
   private discoveredHotspots = new Set<string>();
+  private npcTalkCounts: Record<string, number> = {};
+  private capturedPhotos: CapturedPhotoEntry[] = [];
+  private currentZoneId = 'zone_arrival';
+  private currentZoneLabel = '';
+  private isTransitioning = false;
 
-  // Hộp thoại / Soi chi tiết di sản trong cảnh
-  private dialogueContainer: Phaser.GameObjects.Container | null = null;
-  private isDialogueOpen = false;
-  private activeDialogue: DialoguePayload | null = null;
-  private dialoguePage = 0;
+  private activeSession: ActiveDialogueSession | null = null;
+  private conversingNpc: NPCEntity | null = null;
 
   constructor() {
     super(SCENE_KEYS.TEST_EXPLORATION);
@@ -65,222 +91,244 @@ export class TestExplorationScene extends Phaser.Scene {
 
   init(data: ExplorationInitData): void {
     this.characterId = data.characterId ?? data.resumeData?.characterId ?? 'minh_khoi';
-    this.discoveredHotspots = new Set(data.resumeData?.discoveredHotspotIds ?? []);
-    if (data.resumeData?.quests) {
-      questEngine.hydrate(data.resumeData.quests);
+    this.currentMapId = data.mapId ?? data.resumeData?.mapId ?? 'ch01_imperial_courtyard';
+    this.spawnName = data.spawnName ?? 'spawn_arrival';
+
+    if (data.resumeData) {
+      this.discoveredHotspots = new Set(data.resumeData.discoveredHotspotIds ?? []);
+      this.npcTalkCounts = { ...(data.resumeData.npcTalkCounts ?? {}) };
+      this.capturedPhotos = [...(data.resumeData.capturedPhotos ?? [])];
+      if (data.resumeData.quests) {
+        questEngine.hydrate(data.resumeData.quests);
+      }
     }
-    this.isDialogueOpen = false;
-    this.activeDialogue = null;
+
+    this.activeSession = null;
+    this.conversingNpc = null;
+    this.npcs = [];
+    this.isTransitioning = false;
   }
 
   create(data: ExplorationInitData): void {
     this.settings = saveSystem.getCachedSettings();
-    const { width: worldW, height: worldH } = CH01_METADATA.worldSize;
+    const mapJson = this.cache.json.get(`map_${this.currentMapId}`) as TiledMapData;
+
+    const worldW = Number(mapJson.properties?.find((p) => p.name === 'worldWidth')?.value ?? 2400);
+    const worldH = Number(mapJson.properties?.find((p) => p.name === 'worldHeight')?.value ?? 2000);
 
     this.inputManager = new InputManager(this);
-    this.collisionSystem = new CollisionSystem(this, worldW, worldH);
+    this.collisionSystem = new CollisionSystem(this, worldW, worldH, (lockedMsg) => {
+      gameEvents.emit(GAME_EVENTS.LOCKED_AREA_NOTICE, lockedMsg);
+    });
     this.cameraSystem = new CameraSystem(this, worldW, worldH, this.settings);
     this.interactionManager = new InteractionManager();
+    this.dialogueBox = new DialogueBox(this);
+    this.fieldJournal = new FieldJournalOverlay(this);
+    this.miniGameOverlay = new QuestMiniGameOverlay(this);
 
-    this.buildEnvironmentLayers(worldW, worldH);
-    this.setupCollisions();
+    this.loadedMap = TiledMapLoader.buildFromJSON(this, mapJson, this.collisionSystem);
+    this.currentZoneLabel = this.loadedMap.displayName;
 
-    const spawnX = data.resumeData?.playerX ?? CH01_METADATA.spawnPoint.x;
-    const spawnY = data.resumeData?.playerY ?? CH01_METADATA.spawnPoint.y;
+    const safeSpawn =
+      this.loadedMap.spawnPoints[this.spawnName] ??
+      Object.values(this.loadedMap.spawnPoints)[0] ?? { x: worldW / 2, y: worldH - 200 };
+
+    const spawnX = data.resumeData?.playerX ?? safeSpawn.x;
+    const spawnY = data.resumeData?.playerY ?? safeSpawn.y;
 
     this.player = new PlayerController(this, spawnX, spawnY, this.characterId);
     this.collisionSystem.registerCollider(this.player.sprite);
 
-    this.placeNPCsAndHotspots();
+    this.placeNPCsHotspotsAndDoorways();
+    this.refreshNpcQuestMarkers();
+
+    this.atmosphere = new AtmosphereSystem(
+      this,
+      this.loadedMap.worldWidth,
+      this.loadedMap.worldHeight,
+      this.loadedMap.waterRects,
+      this.loadedMap.animatedFoliage,
+      this.loadedMap.flags,
+      this.settings
+    );
 
     this.cameraSystem.follow(this.player.sprite, this.settings);
     this.cameraSystem.fadeIn();
 
-    // Khởi chạy HUD song song
     if (!this.scene.isActive(SCENE_KEYS.HUD)) {
       this.scene.launch(SCENE_KEYS.HUD);
     }
 
-    this.time.delayedCall(50, () => {
-      gameEvents.emit(GAME_EVENTS.LOCATION_CHANGED, CH01_METADATA.name);
+    this.time.delayedCall(60, () => {
+      this.emitMiniMapInit();
+      gameEvents.emit(GAME_EVENTS.LOCATION_CHANGED, this.currentZoneLabel);
       gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+      gameEvents.emit(GAME_EVENTS.MINIMAP_UPDATE, this.player.getPosition());
     });
 
-    // Lắng nghe cập nhật cài đặt từ SettingsScene
     gameEvents.on(GAME_EVENTS.SETTINGS_UPDATED, this.onSettingsUpdated, this);
+    gameEvents.on(GAME_EVENTS.TOUCH_MOVE, this.onTouchMove, this);
+    gameEvents.on(GAME_EVENTS.TOUCH_ACTION, this.onTouchAction, this);
+    gameEvents.on(GAME_EVENTS.JOURNAL_TOGGLE, this.toggleFieldJournal, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       gameEvents.off(GAME_EVENTS.SETTINGS_UPDATED, this.onSettingsUpdated, this);
-      this.scene.stop(SCENE_KEYS.HUD);
+      gameEvents.off(GAME_EVENTS.TOUCH_MOVE, this.onTouchMove, this);
+      gameEvents.off(GAME_EVENTS.TOUCH_ACTION, this.onTouchAction, this);
+      gameEvents.off(GAME_EVENTS.JOURNAL_TOGGLE, this.toggleFieldJournal, this);
     });
 
-    // Lưu mốc khởi đầu vào IndexedDB
     void this.saveProgress();
-
-    // Cổng chỉ đọc phục vụ kiểm thử tự động Playwright
     this.exposeTestState();
   }
 
-  private buildEnvironmentLayers(worldW: number, worldH: number): void {
-    // LỚP 1 & 2: Nền gạch Bát Tràng & Đường đá thanh trục Dũng Đạo
-    this.add.tileSprite(worldW / 2, worldH / 2, worldW, worldH, 'ground_battrang_tiles').setDepth(10);
+  private getDialogueContext(): DialogueRuntimeContext {
+    return {
+      getQuestStatus: (questId) => questEngine.getStatus(questId),
+      getTalkCount: (npcId) => this.npcTalkCounts[npcId] ?? 0,
+      hasDiscoveredHotspot: (hotspotId) => this.discoveredHotspots.has(hotspotId),
+      getMissingEvidenceHint: (questId) => questEngine.getMissingObjectiveHint(questId),
+      executeAction: (action: DialogueAction) => {
+        if (action.type === 'start_quest') {
+          questEngine.startQuest(action.questId);
+        } else if (action.type === 'complete_quest') {
+          if (questEngine.completeQuest(action.questId)) {
+            this.player.playAction('celebrate');
+            gameEvents.emit(GAME_EVENTS.TOAST_NOTICE, 'Hoàn thành nhiệm vụ! Đã lưu hồ sơ vào Sổ tay Thực địa [J]');
+          }
+        } else if (action.type === 'open_minigame' && action.miniGameId) {
+          const mgId = action.miniGameId as MiniGameId;
+          this.time.delayedCall(60, () => {
+            this.openQuestMiniGame(mgId);
+          });
+        }
+        this.refreshNpcQuestMarkers();
+        gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+        void this.saveProgress();
+      },
+    };
+  }
 
-    // Trục đường lát đá thanh Nam -> Bắc
-    for (let y = 520; y <= 1760; y += 92) {
-      this.add.image(1200, y, 'ground_bluestone_path').setScale(0.95).setDepth(20);
-    }
+  private openQuestMiniGame(miniGameId: MiniGameId): void {
+    this.inputManager.setLocked(true);
+    gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
+    this.miniGameOverlay.open(
+      miniGameId,
+      () => {
+        this.inputManager.setLocked(false);
+        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+        questEngine.recordWorldAction('minigame', miniGameId);
+        this.player.playAction('celebrate');
+        this.refreshNpcQuestMarkers();
+        gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+        gameEvents.emit(GAME_EVENTS.TOAST_NOTICE, 'Đã hoàn thành thử thách! Quay lại báo cáo NPC.');
+        void this.saveProgress();
+      },
+      () => {
+        this.inputManager.setLocked(false);
+        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+      }
+    );
+  }
 
-    // LỚP 3: Hồ Thái Dịch (2 bên Cầu Trung Đạo) với hoạt ảnh 3 khung nước
-    const leftPond = this.add.tileSprite(600, 1020, 960, 260, 'water_thaidich_f1').setDepth(25);
-    const rightPond = this.add.tileSprite(1800, 1020, 960, 260, 'water_thaidich_f1').setDepth(25);
-    this.waterTiles = [leftPond, rightPond];
+  private toggleFieldJournal(): void {
+    if (this.activeSession || this.miniGameOverlay.isOpen()) return;
+    if (this.fieldJournal.isOpen()) {
+      this.fieldJournal.close();
+      this.inputManager.setLocked(false);
+      gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+    } else {
+      this.player.forceStop();
+      this.inputManager.setLocked(true);
+      gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
+      questEngine.recordWorldAction('open_journal', 'field_journal');
+      this.refreshNpcQuestMarkers();
+      gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+      void this.saveProgress();
 
-    // Cầu Trung Đạo bắc qua hồ Thái Dịch
-    this.add.image(1200, 1020, 'bridge_cau_trungdao').setScale(0.92).setDepth(35);
-
-    // Bậc tam cấp đá thanh trước Điện Thái Hòa
-    this.add.image(1200, 560, 'ground_stone_stairs').setScale(0.75).setDepth(35);
-
-    // LỚP 4: Kiến trúc (Y-Sorted)
-    // Nền đài Ngọ Môn (Layer 4)
-    const ngomonBase = this.add.image(1200, 1345, 'arch_ngomon_base').setOrigin(0.5, 0.78).setScale(0.92);
-    ngomonBase.setDepth(1000 + 1310);
-
-    // LỚP 10 (Foreground Occlusion): Lầu Ngũ Phụng che phía trên khi nhân vật đi qua cổng
-    this.nguPhungRoof = this.add
-      .image(1215, 1185, 'fg_nguphung_pavilion_roof')
-      .setOrigin(0.5, 0.5)
-      .setScale(0.84)
-      .setDepth(5000);
-
-    // Điện Thái Hòa uy nghi ở phía Bắc Sân Đại Triều Nghi
-    const thaiHoa = this.add.image(1200, 445, 'arch_thaihoa_palace').setOrigin(0.5, 0.85).setScale(0.86);
-    thaiHoa.setDepth(1000 + 445);
-
-    // Hành lang Tả Vu & Hữu Vu hai bên Sân Đại Triều Nghi
-    const taVu = this.add.image(520, 565, 'arch_tavu_corridor').setOrigin(0.5, 0.82).setScale(0.74);
-    taVu.setDepth(1000 + 565);
-
-    const huuVu = this.add
-      .image(1880, 565, 'arch_tavu_corridor')
-      .setOrigin(0.5, 0.82)
-      .setScale(0.74)
-      .setFlipX(true);
-    huuVu.setDepth(1000 + 565);
-
-    // Tường gạch vồ cổ bao quanh hai cánh
-    for (const wx of [340, 2060]) {
-      const wall = this.add.image(wx, 1330, 'arch_palace_wall').setOrigin(0.5, 0.85).setScale(0.68);
-      wall.setDepth(1000 + 1330);
-    }
-
-    // LỚP 5: Đạo cụ di sản (Bia phẩm trật Văn giai - Võ giai, Đỉnh đồng, Đèn đá, Bình phong)
-    const steleYs = [660, 740, 820];
-    for (const sy of steleYs) {
-      this.add.image(990, sy, 'prop_mandarin_stele').setOrigin(0.5, 0.88).setScale(0.36).setDepth(1000 + sy);
-      this.add.image(1410, sy, 'prop_mandarin_stele').setOrigin(0.5, 0.88).setScale(0.36).setDepth(1000 + sy);
-    }
-
-    this.add.image(1040, 535, 'prop_bronze_cauldron').setOrigin(0.5, 0.88).setScale(0.38).setDepth(1000 + 535);
-    this.add.image(1360, 535, 'prop_bronze_cauldron').setOrigin(0.5, 0.88).setScale(0.38).setDepth(1000 + 535);
-    this.add.image(930, 1520, 'prop_stone_lantern').setOrigin(0.5, 0.9).setScale(0.42).setDepth(1000 + 1520);
-    this.add.image(1470, 1520, 'prop_stone_lantern').setOrigin(0.5, 0.9).setScale(0.42).setDepth(1000 + 1520);
-    this.add.image(760, 620, 'prop_binh_phong').setOrigin(0.5, 0.88).setScale(0.55).setDepth(1000 + 620);
-    this.add.image(1640, 620, 'prop_bonsai_pot').setOrigin(0.5, 0.88).setScale(0.42).setDepth(1000 + 620);
-
-    // LỚP 6: Thảm thực vật Huế (Cây sứ cổ thụ, Cây phượng, Bụi kiểng)
-    const trees: Array<{ x: number; y: number; key: string; scale: number }> = [
-      { x: 560, y: 1520, key: 'veg_frangipani_tree', scale: 0.72 },
-      { x: 1840, y: 1520, key: 'veg_frangipani_tree', scale: 0.72 },
-      { x: 460, y: 800, key: 'veg_poinciana_tree', scale: 0.76 },
-      { x: 1940, y: 800, key: 'veg_poinciana_tree', scale: 0.76 },
-      { x: 740, y: 1620, key: 'veg_garden_bushes', scale: 0.55 },
-      { x: 1660, y: 1620, key: 'veg_garden_bushes', scale: 0.55 },
-    ];
-
-    for (const t of trees) {
-      this.add.image(t.x, t.y, t.key).setOrigin(0.5, 0.88).setScale(t.scale).setDepth(1000 + t.y);
+      this.fieldJournal.open(this.capturedPhotos, () => {
+        this.inputManager.setLocked(false);
+        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+      });
     }
   }
 
-  private setupCollisions(): void {
-    // Ngăn đi xuyên mặt nước Hồ Thái Dịch (chừa lối đi qua Cầu Trung Đạo ở x = 1090..1310)
-    // Ngăn đi xuyên khối công trình Điện Thái Hòa, Tả Vu, Hữu Vu, hai cánh nền đài Ngọ Môn
-    this.collisionSystem.addZones([
-      { id: 'water_left', x: 80, y: 890, width: 985, height: 255 },
-      { id: 'water_right', x: 1335, y: 890, width: 985, height: 255 },
-      { id: 'ngomon_wing_left', x: 760, y: 1255, width: 325, height: 110 },
-      { id: 'ngomon_wing_right', x: 1315, y: 1255, width: 325, height: 110 },
-      { id: 'thaihoa_palace_body', x: 920, y: 180, width: 560, height: 315 },
-      { id: 'tavu_body', x: 340, y: 420, width: 360, height: 165 },
-      { id: 'huuvu_body', x: 1700, y: 420, width: 360, height: 165 },
-      { id: 'wall_left', x: 180, y: 1240, width: 320, height: 115 },
-      { id: 'wall_right', x: 1900, y: 1240, width: 320, height: 115 },
-    ]);
+  private captureFieldPhoto(): void {
+    this.player.playAction('photograph');
+    const zoneName = this.currentZoneLabel || this.loadedMap.displayName;
+    if (!this.capturedPhotos.some((p) => p.zoneId === this.currentZoneId)) {
+      this.capturedPhotos.push({
+        zoneId: this.currentZoneId,
+        zoneName,
+        capturedAt: new Date().toISOString(),
+      });
+    }
+    const updated = questEngine.recordWorldAction('take_photo', this.currentZoneId);
+    this.refreshNpcQuestMarkers();
+    gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+    gameEvents.emit(
+      GAME_EVENTS.TOAST_NOTICE,
+      updated.length > 0 ? `Đã chụp ảnh chứng cứ: ${zoneName}!` : `Đã lưu ảnh thực địa (${zoneName}) vào Sổ tay [J]`
+    );
+    void this.saveProgress();
   }
 
-  private placeNPCsAndHotspots(): void {
-    // Đặt 3 NPC đã duyệt mỹ thuật
-    for (const npc of CH01_NPCS) {
-      this.add.ellipse(npc.x, npc.y - 4, 46, 16, 0x2b2d42, 0.3).setDepth(999 + npc.y);
-      this.add
-        .image(npc.x, npc.y, npc.spriteKey)
-        .setOrigin(0.5, 0.92)
-        .setScale(0.24)
-        .setDepth(1000 + npc.y);
+  private refreshNpcQuestMarkers(): void {
+    for (const npc of this.npcs) {
+      if (npc.data.questId) {
+        npc.updateQuestMarker(questEngine.getStatus(npc.data.questId));
+      } else {
+        npc.updateQuestMarker(null);
+      }
+    }
+  }
 
-      // Nhãn tên NPC trang nhã phía trên đầu
-      this.add
-        .text(npc.x, npc.y - 138, npc.name, {
-          fontFamily: '"Segoe UI", system-ui, sans-serif',
-          fontSize: '15px',
-          fontStyle: 'bold',
-          color: HUE_PALETTE.ivoryHex,
-          backgroundColor: 'rgba(62, 39, 35, 0.78)',
-          padding: { x: 8, y: 3 },
-        })
-        .setOrigin(0.5)
-        .setDepth(4500);
+  private emitMiniMapInit(): void {
+    gameEvents.emit(GAME_EVENTS.MINIMAP_INIT, {
+      mapId: this.loadedMap.mapId,
+      title: this.loadedMap.displayName,
+      worldWidth: this.loadedMap.worldWidth,
+      worldHeight: this.loadedMap.worldHeight,
+      waterRects: this.loadedMap.waterRects.map((r) => ({ x: r.x, y: r.y, w: r.width, h: r.height })),
+      buildings: this.loadedMap.buildingMiniRects,
+      doorways: this.loadedMap.doorways.map((d) => ({ x: d.x, y: d.y })),
+      npcs: this.npcs.map((n) => n.getPosition()),
+      hotspots: this.loadedMap.hotspotIds.map((h) => ({ x: h.x, y: h.y })),
+    });
+  }
+
+  private placeNPCsHotspotsAndDoorways(): void {
+    for (const npcSpawn of this.loadedMap.npcSpawns) {
+      const npcData = CH01_NPCS.find((n) => n.id === npcSpawn.id);
+      if (!npcData) continue;
+
+      const npcEntity = new NPCEntity(this, npcData, npcSpawn.x, npcSpawn.y);
+      this.npcs.push(npcEntity);
 
       this.interactionManager.register({
-        id: npc.id,
-        label: `Trò chuyện với ${npc.name}`,
-        x: npc.x,
-        y: npc.y,
-        radius: 125,
+        id: npcData.id,
+        label: `Trò chuyện với ${npcData.name}`,
+        x: npcSpawn.x,
+        y: npcSpawn.y,
+        getPosition: () => npcEntity.getPosition(),
+        radius: npcData.interactionRadius,
         onInteract: () => {
-          if (npc.questId) {
-            const status = questEngine.getStatus(npc.questId);
-            if (status === 'not_started') {
-              questEngine.startQuest(npc.questId);
-            } else if (status === 'ready_for_submission') {
-              questEngine.completeQuest(npc.questId);
-              audioManager.playDiscoveryChime();
-            }
-            gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
-            void this.saveProgress();
-          }
-
-          this.openDialogue({
-            speaker: npc.name,
-            role: npc.role,
-            portraitKey: npc.portraitKey,
-            authenticityLevel: npc.authenticityLevel,
-            lines: [...npc.greetingLines, ...npc.hintLines],
-          });
+          this.startNpcConversation(npcEntity);
         },
       });
     }
 
-    // Đặt 3 điểm quan sát kiến trúc (Hotspot)
-    for (const hs of CH01_HOTSPOTS) {
-      const marker = this.add.circle(hs.x, hs.y, 16, HUE_PALETTE.goldBright, 0.32).setDepth(42);
+    for (const hsRef of this.loadedMap.hotspotIds) {
+      const hs = CH01_HOTSPOTS.find((h) => h.id === hsRef.hotspotId);
+      if (!hs) continue;
+
+      const marker = this.add.circle(hsRef.x, hsRef.y, 16, HUE_PALETTE.goldBright, 0.34).setDepth(44);
       marker.setStrokeStyle(3, HUE_PALETTE.gold, 0.95);
 
       if (!this.settings.reducedMotion) {
         this.tweens.add({
           targets: marker,
           scale: { from: 0.92, to: 1.28 },
-          alpha: { from: 0.9, to: 0.45 },
+          alpha: { from: 0.9, to: 0.42 },
           duration: 1200,
           yoyo: true,
           repeat: -1,
@@ -290,149 +338,188 @@ export class TestExplorationScene extends Phaser.Scene {
       this.interactionManager.register({
         id: hs.id,
         label: hs.actionLabel,
-        x: hs.x,
-        y: hs.y,
+        x: hsRef.x,
+        y: hsRef.y,
         radius: hs.radius,
         onInteract: () => {
+          const isNewDiscovery = !this.discoveredHotspots.has(hs.id);
           this.discoveredHotspots.add(hs.id);
-          if (hs.evidenceId) {
-            questEngine.collectEvidence('q_ch01_ngomon_observation', hs.evidenceId);
-            gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
-          }
-          audioManager.playDiscoveryChime();
+
+          questEngine.recordWorldAction('explore_hotspot', hs.id);
+          this.refreshNpcQuestMarkers();
+          gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+
+          this.player.playAction(isNewDiscovery ? 'celebrate' : 'observe');
           void this.saveProgress();
 
-          const citationStr = hs.citations.map((c) => `[${c.code}] ${c.label}`).join(' • ');
-          this.openDialogue({
+          this.openDialogueSession({
             speaker: hs.name,
             role: 'Quan sát Kiến trúc Thực địa',
-            authenticityLevel: hs.authenticityLevel,
-            lines: [hs.summary, ...hs.detailLines],
-            citations: citationStr,
+            isFictionalGuide: false,
+            node: {
+              id: `hotspot_${hs.id}`,
+              authenticityLevel: hs.authenticityLevel,
+              lines: [hs.summary, ...hs.detailLines],
+              citations: hs.citations,
+            },
+            pageIndex: 0,
           });
+        },
+      });
+    }
+
+    for (const door of this.loadedMap.doorways) {
+      const doorGlow = this.add
+        .rectangle(door.x, door.y, door.width * 0.72, 20, HUE_PALETTE.goldBright, 0.25)
+        .setStrokeStyle(2, HUE_PALETTE.goldBright, 0.85)
+        .setDepth(45);
+
+      if (!this.settings.reducedMotion) {
+        this.tweens.add({
+          targets: doorGlow,
+          alpha: { from: 0.25, to: 0.65 },
+          duration: 1100,
+          yoyo: true,
+          repeat: -1,
+        });
+      }
+
+      this.interactionManager.register({
+        id: door.id,
+        label: door.label,
+        x: door.x,
+        y: door.y,
+        radius: Math.max(door.width, door.height) * 0.72,
+        onInteract: () => {
+          if (this.isTransitioning) return;
+          this.isTransitioning = true;
+          this.player.forceStop();
+          audioManager.playUIClick();
+
+          if (door.type === 'exit_menu') {
+            this.cameraSystem.fadeOut(() => {
+              this.scene.stop(SCENE_KEYS.HUD);
+              this.scene.start(SCENE_KEYS.MAIN_MENU);
+            });
+          } else if (door.targetMap) {
+            this.cameraSystem.fadeOut(() => {
+              this.scene.restart({
+                characterId: this.characterId,
+                mapId: door.targetMap,
+                spawnName: door.targetSpawn ?? 'spawn_from_courtyard',
+              });
+            });
+          }
         },
       });
     }
   }
 
-  private openDialogue(payload: DialoguePayload): void {
-    this.isDialogueOpen = true;
-    this.activeDialogue = payload;
-    this.dialoguePage = 0;
+  private startNpcConversation(npcEntity: NPCEntity): void {
+    // Ghi nhận sự kiện nói chuyện NPC cho các mục tiêu talk_npc của nhiệm vụ khác
+    questEngine.recordWorldAction('talk_npc', npcEntity.data.id);
+    this.refreshNpcQuestMarkers();
+    gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+
+    const ctx = this.getDialogueContext();
+    const startNode = dialogueEngine.resolveStartNode(npcEntity.data.id, ctx);
+    if (!startNode) return;
+
+    this.npcTalkCounts[npcEntity.data.id] = (this.npcTalkCounts[npcEntity.data.id] ?? 0) + 1;
+    void this.saveProgress();
+
+    this.conversingNpc = npcEntity;
+    npcEntity.setConversing(true, this.player.getPosition().x);
+    this.player.playAction('interact');
+
+    this.openDialogueSession({
+      npcId: npcEntity.data.id,
+      speaker: npcEntity.data.name,
+      role: npcEntity.data.role,
+      isFictionalGuide: npcEntity.data.isFictionalGuide,
+      portraitKey: npcEntity.data.portraitKey,
+      node: startNode,
+      pageIndex: 0,
+    });
+  }
+
+  private openDialogueSession(session: ActiveDialogueSession): void {
+    this.activeSession = session;
     this.inputManager.setLocked(true);
     audioManager.playUIClick();
-    this.renderDialogueBox();
-    gameEvents.emit(GAME_EVENTS.DIALOGUE_OPENED, payload);
+    this.renderActiveDialogue();
+    gameEvents.emit(GAME_EVENTS.DIALOGUE_OPENED, session);
+  }
+
+  private renderActiveDialogue(): void {
+    if (!this.activeSession) return;
+    const { node, pageIndex, speaker, role, isFictionalGuide, portraitKey } = this.activeSession;
+    const authLevel: AuthenticityLevel = node.authenticityLevel ?? 'fictional_gameplay';
+    const citations = node.citations?.map((c) => `[${c.code}] ${c.label}`).join(' • ');
+
+    this.dialogueBox.show({
+      speaker,
+      role,
+      isFictionalGuide,
+      portraitKey,
+      authenticityLevel: authLevel,
+      line: node.lines[pageIndex] ?? '',
+      pageIndex,
+      totalPages: node.lines.length,
+      citations,
+      choices: node.choices,
+      textSize: this.settings.textSize,
+      onAdvance: () => this.advanceDialogue(),
+      onSelectChoice: (choice) => this.handleDialogueChoice(choice),
+    });
   }
 
   private advanceDialogue(): void {
-    if (!this.activeDialogue) return;
-    if (this.dialoguePage + 1 < this.activeDialogue.lines.length) {
-      this.dialoguePage += 1;
+    if (!this.activeSession) return;
+    if (this.dialogueBox.hasActiveChoices()) return;
+
+    if (this.activeSession.pageIndex + 1 < this.activeSession.node.lines.length) {
+      this.activeSession.pageIndex += 1;
       audioManager.playUIClick();
-      this.renderDialogueBox();
+      this.renderActiveDialogue();
     } else {
       this.closeDialogue();
     }
   }
 
-  private closeDialogue(): void {
-    this.isDialogueOpen = false;
-    this.activeDialogue = null;
-    this.dialogueContainer?.destroy();
-    this.dialogueContainer = null;
-    this.inputManager.setLocked(false);
-    gameEvents.emit(GAME_EVENTS.DIALOGUE_CLOSED);
-  }
+  private handleDialogueChoice(choice: DialogueChoice): void {
+    if (!this.activeSession) return;
+    const ctx = this.getDialogueContext();
 
-  private renderDialogueBox(): void {
-    this.dialogueContainer?.destroy();
-    if (!this.activeDialogue) return;
-
-    const scale = TEXT_SIZE_SCALE[this.settings.textSize];
-    const boxW = 1480;
-    const boxH = 246;
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT - 196;
-
-    const container = this.add.container(cx, cy).setScrollFactor(0).setDepth(9500);
-
-    const panel = this.add.rectangle(0, 0, boxW, boxH, HUE_PALETTE.ivory, 0.97);
-    panel.setStrokeStyle(5, HUE_PALETTE.darkWood, 1);
-
-    const innerGold = this.add.rectangle(0, 0, boxW - 14, boxH - 14);
-    innerGold.setStrokeStyle(2, HUE_PALETTE.gold, 0.9);
-
-    container.add([panel, innerGold]);
-
-    let textStartX = -boxW / 2 + 44;
-
-    if (this.activeDialogue.portraitKey) {
-      const slotX = -boxW / 2 + 125;
-      const portraitFrame = this.add
-        .rectangle(slotX, 0, 178, 196, 0xeadcc0, 1)
-        .setStrokeStyle(3, HUE_PALETTE.gold, 1);
-      const portrait = this.add.image(slotX, 2, this.activeDialogue.portraitKey).setScale(0.52);
-      container.add([portraitFrame, portrait]);
-      textStartX = -boxW / 2 + 245;
+    if (choice.action) {
+      ctx.executeAction(choice.action);
     }
 
-    const badgeInfo = AUTHENTICITY_BADGE_LABELS[this.activeDialogue.authenticityLevel];
-    const speakerText = this.add.text(textStartX, -boxH / 2 + 24, `${this.activeDialogue.speaker} — ${this.activeDialogue.role}`, {
-      fontFamily: '"Times New Roman", "Segoe UI", serif',
-      fontSize: `${Math.round(25 * scale)}px`,
-      fontStyle: 'bold',
-      color: HUE_PALETTE.vermilionHex,
-    });
+    if (!choice.nextNodeId || !this.activeSession.npcId) {
+      this.closeDialogue();
+      return;
+    }
 
-    const badge = this.add
-      .text(boxW / 2 - 36, -boxH / 2 + 26, badgeInfo.label, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '14px',
-        fontStyle: 'bold',
-        color: '#FFFFFF',
-        backgroundColor: badgeInfo.color,
-        padding: { x: 10, y: 4 },
-      })
-      .setOrigin(1, 0);
+    const nextNode = dialogueEngine.resolveNodeById(this.activeSession.npcId, choice.nextNodeId, ctx);
+    if (!nextNode) {
+      this.closeDialogue();
+      return;
+    }
 
-    const bodyText = this.add.text(textStartX, -boxH / 2 + 66, this.activeDialogue.lines[this.dialoguePage], {
-      fontFamily: '"Segoe UI", system-ui, sans-serif',
-      fontSize: `${Math.round(22 * scale)}px`,
-      color: HUE_PALETTE.darkWoodHex,
-      wordWrap: { width: boxW - (textStartX + boxW / 2) - 44 },
-      lineSpacing: 6,
-    });
+    this.activeSession.node = nextNode;
+    this.activeSession.pageIndex = 0;
+    this.renderActiveDialogue();
+  }
 
-    const footerLeft = this.activeDialogue.citations
-      ? `Nguồn đối chiếu: ${this.activeDialogue.citations}`
-      : 'Nhấn [E] hoặc nhấp vào hộp thoại để tiếp tục';
-
-    const footerText = this.add
-      .text(textStartX, boxH / 2 - 34, footerLeft, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '15px',
-        color: '#6b5344',
-      });
-
-    const pageIndicator = this.add
-      .text(
-        boxW / 2 - 36,
-        boxH / 2 - 34,
-        `${this.dialoguePage + 1}/${this.activeDialogue.lines.length}  [E] Tiếp tục ▸`,
-        {
-          fontFamily: '"Segoe UI", system-ui, sans-serif',
-          fontSize: '16px',
-          fontStyle: 'bold',
-          color: HUE_PALETTE.jadeHex,
-        }
-      )
-      .setOrigin(1, 0);
-
-    panel.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.advanceDialogue());
-
-    container.add([speakerText, badge, bodyText, footerText, pageIndicator]);
-    this.dialogueContainer = container;
+  private closeDialogue(): void {
+    this.activeSession = null;
+    this.dialogueBox.destroy();
+    if (this.conversingNpc) {
+      this.conversingNpc.setConversing(false);
+      this.conversingNpc = null;
+    }
+    this.inputManager.setLocked(false);
+    gameEvents.emit(GAME_EVENTS.DIALOGUE_CLOSED);
   }
 
   public async saveProgress(): Promise<void> {
@@ -440,42 +527,91 @@ export class TestExplorationScene extends Phaser.Scene {
     await saveSystem.saveAdventure({
       characterId: this.characterId,
       chapterId: CH01_METADATA.id,
+      mapId: this.currentMapId,
       playerX: pos.x,
       playerY: pos.y,
       discoveredHotspotIds: Array.from(this.discoveredHotspots),
+      npcTalkCounts: { ...this.npcTalkCounts },
+      capturedPhotos: [...this.capturedPhotos],
       quests: questEngine.serialize(),
     });
     gameEvents.emit(GAME_EVENTS.SAVE_COMPLETED);
   }
 
+  private onTouchMove(payload: { x: number; y: number; isRunning: boolean }): void {
+    this.inputManager.setTouchVector(payload.x, payload.y, payload.isRunning);
+  }
+
+  private onTouchAction(action: 'interact' | 'photograph' | 'celebrate'): void {
+    this.inputManager.triggerVirtualAction(action);
+  }
+
   private onSettingsUpdated(updated: UserSettings): void {
     this.settings = { ...updated };
     this.cameraSystem.applySettings(this.settings);
-    if (this.isDialogueOpen) {
-      this.renderDialogueBox();
+    this.atmosphere.applySettings(this.settings);
+    if (this.activeSession) {
+      this.renderActiveDialogue();
     }
   }
 
   update(_time: number, delta: number): void {
+    if (this.isTransitioning) return;
+
     if (this.inputManager.justPressedPause()) {
-      if (this.isDialogueOpen) {
+      if (this.miniGameOverlay.isOpen()) {
+        this.miniGameOverlay.close();
+        this.inputManager.setLocked(false);
+        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+      } else if (this.fieldJournal.isOpen()) {
+        this.fieldJournal.close();
+        this.inputManager.setLocked(false);
+        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+      } else if (this.activeSession) {
         this.closeDialogue();
       } else {
+        this.player.forceStop();
         this.scene.launch(SCENE_KEYS.PAUSE);
         this.scene.pause(SCENE_KEYS.TEST_EXPLORATION);
         return;
       }
     }
 
-    if (this.inputManager.justPressedDevDebug()) {
-      this.collisionSystem.toggleDevDebug();
+    if (this.inputManager.justPressedJournal()) {
+      this.toggleFieldJournal();
+      this.exposeTestState();
+      return;
     }
 
-    if (this.isDialogueOpen) {
-      this.player.update(delta, { x: 0, y: 0, isRunning: false }, this.settings.reducedMotion);
-      if (this.inputManager.justPressedInteract()) {
+    if (this.inputManager.justPressedDebugToggle()) {
+      this.collisionSystem.toggleDebug();
+    }
+
+    if (this.inputManager.justPressedMiniMap()) {
+      gameEvents.emit(GAME_EVENTS.MINIMAP_TOGGLE);
+    }
+
+    this.atmosphere.update(delta);
+    for (const npc of this.npcs) {
+      npc.update(delta, this.settings.reducedMotion);
+    }
+
+    if (this.fieldJournal.isOpen() || this.miniGameOverlay.isOpen()) {
+      this.player.forceStop();
+      this.exposeTestState();
+      return;
+    }
+
+    if (this.activeSession) {
+      this.player.forceStop();
+      const choiceIdx = this.inputManager.getJustPressedChoiceIndex();
+      if (choiceIdx >= 0 && this.dialogueBox.hasActiveChoices()) {
+        this.dialogueBox.selectChoiceByIndex(choiceIdx);
+      } else if (this.inputManager.justPressedInteract()) {
         this.advanceDialogue();
       }
+      this.collisionSystem.renderDebug(this.interactionManager.getTargets(), this.player.getFootBounds());
+      this.exposeTestState();
       return;
     }
 
@@ -484,38 +620,87 @@ export class TestExplorationScene extends Phaser.Scene {
 
     const pos = this.player.getPosition();
     this.interactionManager.update(pos.x, pos.y);
+    gameEvents.emit(GAME_EVENTS.MINIMAP_UPDATE, pos);
 
-    if (this.inputManager.justPressedInteract()) {
-      this.interactionManager.triggerActive();
+    for (const z of this.loadedMap.localZones) {
+      if (z.rect.contains(pos.x, pos.y)) {
+        this.currentZoneId = z.id;
+        if (this.currentZoneLabel !== z.label) {
+          this.currentZoneLabel = z.label;
+          gameEvents.emit(GAME_EVENTS.LOCATION_CHANGED, z.label);
+        }
+        break;
+      }
     }
 
-    // Hiệu ứng che khuất tiền cảnh (Foreground Occlusion): làm mờ nhẹ Lầu Ngũ Phụng khi nhân vật đi phía sau mái
-    const isBehindNguPhung = pos.x > 890 && pos.x < 1530 && pos.y > 1130 && pos.y < 1330;
-    const targetAlpha = isBehindNguPhung ? 0.68 : 1.0;
-    this.nguPhungRoof.alpha = Phaser.Math.Linear(this.nguPhungRoof.alpha, targetAlpha, 0.12);
+    if (this.inputManager.justPressedInteract()) {
+      const triggered = this.interactionManager.triggerActive();
+      if (!triggered) {
+        this.player.playAction('observe');
+      }
+    } else if (this.inputManager.justPressedPhotograph()) {
+      this.captureFieldPhoto();
+    } else if (this.inputManager.justPressedCelebrate()) {
+      this.player.playAction('celebrate');
+    }
 
-    // Hoạt ảnh gợn nước Hồ Thái Dịch
-    if (QUALITY_PRESETS[this.settings.graphicsQuality].enableWaterAnimation && !this.settings.reducedMotion) {
+    for (const occ of this.loadedMap.occlusionItems) {
+      const inside = occ.fadeBounds.contains(pos.x, pos.y);
+      occ.sprite.alpha = Phaser.Math.Linear(occ.sprite.alpha, inside ? 0.68 : 1.0, 0.14);
+    }
+
+    if (
+      this.loadedMap.waterTiles.length > 0 &&
+      QUALITY_PRESETS[this.settings.graphicsQuality].enableWaterAnimation &&
+      !this.settings.reducedMotion
+    ) {
       this.waterAnimTimer += delta;
       if (this.waterAnimTimer >= 520) {
         this.waterAnimTimer = 0;
         this.waterFrameIndex = (this.waterFrameIndex + 1) % 3;
         const frameKey = `water_thaidich_f${this.waterFrameIndex + 1}`;
-        for (const tile of this.waterTiles) {
+        for (const tile of this.loadedMap.waterTiles) {
           tile.setTexture(frameKey);
         }
       }
     }
 
+    this.collisionSystem.renderDebug(this.interactionManager.getTargets(), this.player.getFootBounds());
     this.exposeTestState();
   }
 
   private exposeTestState(): void {
+    const firstOcc = this.loadedMap?.occlusionItems[0];
+    const questStatuses: Record<string, string> = {};
+    for (const q of questEngine.getAllQuests()) {
+      questStatuses[q.def.id] = q.progress.status;
+    }
+
     (window as unknown as Record<string, unknown>).__HUE_GAME_STATE__ = {
       activeScene: SCENE_KEYS.TEST_EXPLORATION,
+      currentMapId: this.currentMapId,
+      currentZoneId: this.currentZoneId,
+      currentZoneLabel: this.currentZoneLabel,
       characterId: this.characterId,
       player: this.player ? this.player.getPosition() : null,
-      isDialogueOpen: this.isDialogueOpen,
+      animState: this.player ? this.player.getState() : null,
+      facing: this.player ? this.player.getFacing() : null,
+      velocity: this.player ? this.player.getVelocity() : null,
+      nguPhungAlpha: firstOcc ? Number(firstOcc.sprite.alpha.toFixed(2)) : 1,
+      debugVisible: this.collisionSystem ? this.collisionSystem.isDebugVisible() : false,
+      isDialogueOpen: Boolean(this.activeSession),
+      journalOpen: this.fieldJournal ? this.fieldJournal.isOpen() : false,
+      miniGameOpen: this.miniGameOverlay ? this.miniGameOverlay.isOpen() : false,
+      activeDialogueNodeId: this.activeSession?.node.id ?? null,
+      activeDialogueChoiceCount: this.activeSession?.node.choices?.length ?? 0,
+      npcCount: this.npcs.length,
+      npcTalkCounts: { ...this.npcTalkCounts },
+      photoCount: this.capturedPhotos.length,
+      questQ1Status: questEngine.getStatus('q01_bi_mat_nam_loi_di'),
+      questQ4Status: questEngine.getStatus('q04_dau_vet_thoi_gian'),
+      questQ5Status: questEngine.getStatus('q05_bao_ve_hoang_cung'),
+      questStatuses,
+      unlockedJournalRecords: questEngine.getUnlockedJournalRecords().length,
       activePrompt: this.interactionManager?.getActiveTarget()?.label ?? null,
       objective: questEngine.getActiveObjectiveText(),
     };
