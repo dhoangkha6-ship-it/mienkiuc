@@ -5,13 +5,17 @@
   "description": "Huế: Miền Ký Ức — Premium 2D Educational Exploration RPG (Phaser 3 + TypeScript + Vite)",
   "type": "module",
   "scripts": {
-    "dev": "vite --port 5173",
+    "dev": "vite --port 3000 --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "lint": "tsc --noEmit",
     "preview": "vite preview --port 4173",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@firebase/eslint-plugin-security-rules": "^0.0.2",
+    "eslint": "^10.17.0",
+    "firebase": "^13.5.0",
     "idb": "8.0.2",
     "phaser": "3.87.0"
   },

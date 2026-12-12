@@ -56,6 +56,14 @@ export class CollisionSystem {
     }
   }
 
+  replaceDebugZones(zoneDefs: CollisionZoneDef[]): void {
+    this.zones = [...zoneDefs];
+  }
+
+  getZones(): CollisionZoneDef[] {
+    return [...this.zones];
+  }
+
   addWalkableZones(walkables: WalkableZoneDef[]): void {
     this.walkableZones.push(...walkables);
   }
@@ -99,7 +107,7 @@ export class CollisionSystem {
         .text(
           28,
           126,
-          'CHẾ ĐỘ GỠ LỖI [F9]:  ■ Xanh lá: Vùng đi lại  |  ■ Đỏ: Vật cản/Nước  |  ■ Tím: Khu vực khóa  |  ○ Vàng: Vùng tương tác  |  ■ Lam: Hitbox chân',
+          'CHẾ ĐỘ GỠ LỖI [F9]:  ■ Xanh lá: Vùng đi lại  |  ■ Đỏ: Vật cản/Nước  |  ■ Tím: Cổng Vua / Khu vực khóa  |  ○ Vàng: Tương tác  |  ■ Lam: Hitbox chân',
           {
             fontFamily: '"Segoe UI", system-ui, sans-serif',
             fontSize: '14px',

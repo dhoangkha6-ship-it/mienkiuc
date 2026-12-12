@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%233E2723'/><circle cx='32' cy='32' r='22' fill='none' stroke='%23C99738' stroke-width='4'/><text x='32' y='41' text-anchor='middle' font-size='26' fill='%23F4ECD8' font-family='Georgia,serif'>H</text></svg>" />
-    <title>Huế: Miền Ký Ức — Hue: Echoes of the Imperial City</title>
+    <title>MIỀN KÝ ỨC</title>
+    <meta name="description" content="Trò chơi nhập vai phiêu lưu khám phá không gian di sản Cố đô Huế." />
+    <meta property="og:title" content="MIỀN KÝ ỨC" />
+    <meta property="og:description" content="Trò chơi nhập vai phiêu lưu khám phá không gian di sản Cố đô Huế." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
     <style>
       * {
         box-sizing: border-box;
@@ -17,7 +26,7 @@
         height: 100%;
         overflow: hidden;
         background-color: #1c1512;
-        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
         user-select: none;
         -webkit-user-select: none;
       }
@@ -33,10 +42,495 @@
         display: block;
         box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
       }
+
+      /* =====================================================================
+         MIỀN KÝ ỨC — Premium Artistic Start Screen & 4-Step Choreography
+         ===================================================================== */
+      .mk-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .mk-start-screen {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        z-index: 30;
+        background: #dcebf5;
+        opacity: 0;
+        transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      /* Step 1: Living painting fades in softly */
+      .mk-start-screen.is-ready {
+        opacity: 1;
+      }
+      .mk-start-screen.is-fading-out {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .living-backdrop-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+
+      /* Seamless full-bleed localized jade-slate contrast mist behind logo (zero hard edges) */
+      .mk-local-sky-scrim {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse 50% 34% at 50% 48%,
+          rgba(18, 30, 28, 0.48) 0%,
+          rgba(20, 30, 32, 0.24) 48%,
+          rgba(22, 28, 34, 0) 100%
+        );
+        pointer-events: none;
+      }
+
+      /* Perfect horizontal & vertical center alignment for Logo + 2 Buttons */
+      .mk-start-content {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 24px;
+        text-align: center;
+        pointer-events: none;
+        transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .mk-start-screen.is-leaving-ui .mk-start-content {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      /* Step 2: Bespoke Art Nouveau Calligraphic Wordmark (~58% viewport width) */
+      .mk-wordmark-wrap {
+        width: clamp(520px, 58vw, 1160px);
+        max-width: 90vw;
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity 720ms cubic-bezier(0.16, 1, 0.3, 1) 180ms, transform 720ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+      }
+      .mk-start-screen.is-ready .mk-wordmark-wrap {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .mk-wordmark-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
+
+      /* Step 3: Single subtle light sheen sweep across the wordmark once on entrance */
+      @keyframes mk-wordmark-sheen {
+        0% {
+          transform: translateX(0px) skewX(-22deg);
+          opacity: 0;
+        }
+        12% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 0.9;
+        }
+        100% {
+          transform: translateX(1620px) skewX(-22deg);
+          opacity: 0;
+        }
+      }
+      .mk-sheen-bar {
+        opacity: 0;
+      }
+      .mk-start-screen.is-ready .mk-sheen-bar {
+        animation: mk-wordmark-sheen 960ms cubic-bezier(0.22, 1, 0.36, 1) 700ms 1 forwards;
+      }
+
+      /* Step 4: Sequential staggered entrance for the two buttons directly beneath logo */
+      .mk-menu-actions {
+        margin-top: clamp(10px, 2.2vh, 24px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        pointer-events: auto;
+      }
+
+      /* Primary CTA: Sculpted Hue imperial plaque / scroll cartouche */
+      .mk-btn-primary {
+        position: relative;
+        width: 320px;
+        height: 58px;
+        padding: 0 36px;
+        border: none;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+          opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) 460ms,
+          transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+          filter 200ms ease;
+      }
+      .mk-start-screen.is-ready .mk-btn-primary {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .mk-btn-frame-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        filter: drop-shadow(0 10px 22px rgba(20, 17, 15, 0.36));
+        transition: filter 200ms ease;
+      }
+      .mk-btn-body-path {
+        transition: fill 200ms ease, stroke 200ms ease;
+      }
+      .mk-btn-inner-path {
+        transition: stroke-opacity 200ms ease;
+      }
+      .mk-btn-primary-label {
+        position: relative;
+        z-index: 1;
+        font-family: "Lora", "Be Vietnam Pro", Georgia, serif;
+        font-size: 1.12rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: #fcf4e1;
+        text-shadow: 0 1px 4px rgba(24, 16, 12, 0.6);
+        white-space: nowrap;
+        transition: color 180ms ease;
+      }
+      .mk-btn-primary:hover {
+        transform: translateY(-2px);
+      }
+      .mk-btn-primary:hover .mk-btn-body-path {
+        fill: rgba(56, 108, 91, 0.94);
+        stroke: #fff7e2;
+      }
+      .mk-btn-primary:hover .mk-btn-inner-path {
+        stroke-opacity: 0.8;
+      }
+      .mk-btn-primary:hover .mk-btn-frame-svg {
+        filter:
+          drop-shadow(0 12px 26px rgba(16, 36, 30, 0.48))
+          drop-shadow(0 0 20px rgba(247, 224, 162, 0.48));
+      }
+      .mk-btn-primary:hover .mk-btn-primary-label {
+        color: #ffffff;
+      }
+      .mk-btn-primary:active {
+        transform: translateY(1px) scale(0.982);
+      }
+
+      /* Secondary CTA: Delicate filigree serif text button (no hard rectangle) */
+      .mk-btn-secondary {
+        position: relative;
+        min-height: 44px;
+        padding: 8px 24px;
+        border: none;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #fffdf6;
+        font-family: "Lora", "Be Vietnam Pro", Georgia, serif;
+        font-size: 1.04rem;
+        font-weight: 600;
+        letter-spacing: 0.055em;
+        white-space: nowrap;
+        cursor: pointer;
+        text-shadow:
+          0 1px 2px rgba(20, 14, 10, 0.92),
+          0 2px 8px rgba(18, 24, 34, 0.78),
+          0 0 18px rgba(18, 24, 34, 0.52);
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) 600ms,
+          transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+          color 180ms ease;
+      }
+      .mk-start-screen.is-ready .mk-btn-secondary {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .mk-sec-ornament {
+        width: 34px;
+        height: 12px;
+        display: inline-flex;
+        align-items: center;
+        color: #fce5b0;
+        filter: drop-shadow(0 1px 3px rgba(18, 14, 10, 0.78));
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms ease;
+      }
+      .mk-sec-ornament svg {
+        width: 100%;
+        height: 100%;
+      }
+      .mk-sec-label {
+        position: relative;
+      }
+      .mk-sec-label::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -4px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #fae3a8, transparent);
+        opacity: 0.42;
+        transform: scaleX(0.75);
+        transition: opacity 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .mk-btn-secondary:hover {
+        color: #fff6dc;
+        transform: translateY(-1px);
+      }
+      .mk-btn-secondary:hover .mk-sec-ornament {
+        color: #fff1c4;
+        transform: translateX(-3px);
+      }
+      .mk-btn-secondary:hover .mk-sec-ornament-right {
+        transform: translateX(3px);
+      }
+      .mk-btn-secondary:hover .mk-sec-label::after {
+        opacity: 0.95;
+        transform: scaleX(1.06);
+      }
+      .mk-btn-secondary:active {
+        transform: translateY(0) scale(0.985);
+      }
+
+      .mk-btn-primary:focus-visible,
+      .mk-btn-secondary:focus-visible,
+      .mk-guide-close-btn:focus-visible,
+      .mk-guide-close-icon:focus-visible {
+        outline: 2px solid #f6dc9c;
+        outline-offset: 4px;
+        border-radius: 4px;
+      }
+
+      /* =====================================================================
+         Guide Modal ("Hướng dẫn") — In-Overlay Heritage Parchment Panel
+         ===================================================================== */
+      .mk-guide-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(20, 16, 14, 0.48);
+        opacity: 0;
+        transition: opacity 200ms ease;
+      }
+      .mk-guide-backdrop[hidden] {
+        display: none;
+      }
+      .mk-guide-backdrop.is-open {
+        opacity: 1;
+      }
+      .mk-guide-dialog {
+        width: min(740px, 94vw);
+        max-height: 86vh;
+        overflow-y: auto;
+        background: #f6efe0;
+        color: #2f211c;
+        border: 2px solid #c99738;
+        border-radius: 6px;
+        box-shadow:
+          0 24px 64px rgba(15, 11, 9, 0.55),
+          inset 0 0 0 4px rgba(201, 151, 56, 0.18);
+        padding: 28px 32px 24px;
+        transform: translateY(10px) scale(0.985);
+        transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .mk-guide-backdrop.is-open .mk-guide-dialog {
+        transform: translateY(0) scale(1);
+      }
+      .mk-guide-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .mk-guide-title {
+        font-family: "Playfair Display", "Lora", Georgia, serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: #3e2723;
+        letter-spacing: 0.03em;
+      }
+      .mk-guide-close-icon {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        border: 1px solid rgba(62, 39, 35, 0.22);
+        background: transparent;
+        color: #3e2723;
+        cursor: pointer;
+        transition: background-color 160ms ease, color 160ms ease;
+      }
+      .mk-guide-close-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+      .mk-guide-close-icon:hover {
+        background: rgba(158, 42, 43, 0.12);
+        color: #9e2a2b;
+      }
+      .mk-guide-divider {
+        height: 1px;
+        margin: 14px 0 18px;
+        background: linear-gradient(90deg, #c99738 0%, rgba(201, 151, 56, 0.25) 100%);
+      }
+      .mk-guide-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .mk-guide-item {
+        display: grid;
+        grid-template-columns: 44px 1fr auto;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 14px;
+        border-radius: 4px;
+        background: rgba(255, 252, 245, 0.78);
+        border: 1px solid rgba(201, 151, 56, 0.3);
+      }
+      .mk-guide-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mk-guide-icon svg {
+        width: 36px;
+        height: 36px;
+      }
+      .mk-guide-item-title {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #3e2723;
+        margin-bottom: 3px;
+      }
+      .mk-guide-item-desc {
+        font-size: 0.87rem;
+        line-height: 1.48;
+        color: #5b463b;
+      }
+      .mk-guide-keys {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .mk-kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 10px;
+        border-radius: 4px;
+        background: #3e2723;
+        color: #fbf3e0;
+        border: 1px solid #c99738;
+        font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .mk-guide-footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .mk-guide-close-btn {
+        padding: 10px 28px;
+        border-radius: 3px;
+        border: 1.5px solid #c99738;
+        background: #3e2723;
+        color: #fcf5e3;
+        font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 140ms ease;
+      }
+      .mk-guide-close-btn:hover {
+        background: #3f6a58;
+        transform: translateY(-1px);
+      }
+
+      @media (max-width: 640px) {
+        .mk-guide-item {
+          grid-template-columns: 36px 1fr;
+        }
+        .mk-guide-keys {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mk-start-screen,
+        .mk-start-content,
+        .mk-wordmark-wrap,
+        .mk-sheen-bar,
+        .mk-menu-actions,
+        .mk-btn-primary,
+        .mk-btn-secondary,
+        .mk-guide-backdrop,
+        .mk-guide-dialog {
+          transition: none !important;
+          animation: none !important;
+        }
+        .mk-start-screen,
+        .mk-wordmark-wrap,
+        .mk-btn-primary,
+        .mk-btn-secondary {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        .mk-sheen-bar {
+          display: none !important;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="game-root" role="application" aria-label="Huế: Miền Ký Ức — Trò chơi nhập vai khám phá di sản 2D"></div>
+    <div id="game-root" role="application" aria-label="MIỀN KÝ ỨC"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

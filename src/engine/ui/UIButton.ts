@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { HUE_PALETTE } from '../../config/qualityPresets';
 import { audioManager } from '../audio/AudioManager';
 
 export interface UIButtonOptions {
@@ -10,50 +9,51 @@ export interface UIButtonOptions {
   label: string;
   fontSize?: number;
   disabled?: boolean;
+  variant?: 'jade' | 'ghost';
   onClick: () => void;
 }
 
 export class UIButton extends Phaser.GameObjects.Container {
-  private bg: Phaser.GameObjects.Rectangle;
-  private innerBorder: Phaser.GameObjects.Rectangle;
+  private bg: Phaser.GameObjects.Graphics;
   private labelText: Phaser.GameObjects.Text;
   private isDisabled: boolean;
+  private readonly btnW: number;
+  private readonly btnH: number;
+  private readonly variant: 'jade' | 'ghost';
 
   constructor(scene: Phaser.Scene, opts: UIButtonOptions) {
     super(scene, opts.x, opts.y);
     this.isDisabled = Boolean(opts.disabled);
+    this.btnW = opts.width;
+    this.btnH = opts.height;
+    this.variant = opts.variant ?? 'jade';
 
-    this.bg = scene.add.rectangle(0, 0, opts.width, opts.height, HUE_PALETTE.darkWood, this.isDisabled ? 0.45 : 0.92);
-    this.bg.setStrokeStyle(3, this.isDisabled ? 0x77685c : HUE_PALETTE.gold, 1);
-
-    this.innerBorder = scene.add.rectangle(0, 0, opts.width - 10, opts.height - 10);
-    this.innerBorder.setStrokeStyle(1, HUE_PALETTE.goldBright, this.isDisabled ? 0.2 : 0.5);
+    this.bg = scene.add.graphics();
+    this.drawSurface('normal');
 
     this.labelText = scene.add
       .text(0, 0, opts.label, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: `${opts.fontSize ?? 24}px`,
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", system-ui, sans-serif',
+        fontSize: `${opts.fontSize ?? 20}px`,
         fontStyle: 'bold',
-        color: this.isDisabled ? '#9c9286' : HUE_PALETTE.ivoryHex,
+        color: this.isDisabled ? '#98a69f' : '#FFF6E5',
       })
       .setOrigin(0.5);
 
-    this.add([this.bg, this.innerBorder, this.labelText]);
+    this.add([this.bg, this.labelText]);
     this.setSize(opts.width, opts.height);
 
     if (!this.isDisabled) {
       this.setInteractive({ useHandCursor: true });
 
       this.on('pointerover', () => {
-        this.bg.setFillStyle(0x5a352c, 0.98);
-        this.bg.setStrokeStyle(3, HUE_PALETTE.goldBright, 1);
-        this.labelText.setColor('#FFF8E7');
+        this.drawSurface('hover');
+        this.labelText.setColor('#FFFDF6');
       });
 
       this.on('pointerout', () => {
-        this.bg.setFillStyle(HUE_PALETTE.darkWood, 0.92);
-        this.bg.setStrokeStyle(3, HUE_PALETTE.gold, 1);
-        this.labelText.setColor(HUE_PALETTE.ivoryHex);
+        this.drawSurface('normal');
+        this.labelText.setColor('#FFF6E5');
       });
 
       this.on('pointerdown', () => {
@@ -63,6 +63,43 @@ export class UIButton extends Phaser.GameObjects.Container {
     }
 
     scene.add.existing(this);
+  }
+
+  private drawSurface(state: 'normal' | 'hover'): void {
+    const g = this.bg;
+    const hw = this.btnW / 2;
+    const hh = this.btnH / 2;
+    const radius = Math.min(12, Math.floor(this.btnH * 0.24));
+
+    g.clear();
+
+    if (this.isDisabled) {
+      g.fillStyle(0x223831, 0.45);
+      g.fillRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+      g.lineStyle(1.5, 0x8a8e86, 0.55);
+      g.strokeRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+      return;
+    }
+
+    if (this.variant === 'ghost') {
+      g.fillStyle(state === 'hover' ? 0x2a5446 : 0x19362d, state === 'hover' ? 0.88 : 0.76);
+      g.fillRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+      g.lineStyle(1.5, state === 'hover' ? 0xf6dca9 : 0xe4c18c, state === 'hover' ? 0.98 : 0.72);
+      g.strokeRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+      return;
+    }
+
+    // Imperial Jade artistic cartouche
+    const fill = state === 'hover' ? 0x356958 : 0x264e41;
+    const border = state === 'hover' ? 0xfae2b0 : 0xe4c18c;
+    g.fillStyle(fill, state === 'hover' ? 0.96 : 0.9);
+    g.fillRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+    g.lineStyle(2, border, state === 'hover' ? 1 : 0.9);
+    g.strokeRoundedRect(-hw, -hh, this.btnW, this.btnH, radius);
+
+    // Subtle inner champagne hairline
+    g.lineStyle(1, 0xfff0cf, state === 'hover' ? 0.34 : 0.2);
+    g.strokeRoundedRect(-hw + 4, -hh + 4, this.btnW - 8, this.btnH - 8, Math.max(4, radius - 3));
   }
 
   setLabel(newLabel: string): void {

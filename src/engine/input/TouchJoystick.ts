@@ -1,76 +1,121 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig';
-import { HUE_PALETTE } from '../../config/qualityPresets';
 import { GAME_EVENTS, gameEvents } from '../../systems/EventBus';
 
+/**
+ * TouchJoystick — Hệ thống điều khiển MOBA-style 360° Virtual Joystick (góc dưới-trái)
+ * & Cụm nút hành động ngữ cảnh (góc dưới-phải): Tương tác [E], Quan sát [O], Chụp ảnh [C], Nhiệm vụ [Q].
+ *
+ * Hoạt động mượt mà bằng cả chuột kéo thả lẫn cảm ứng, đồng thời song song với WASD / Mũi tên / Shift.
+ */
 export class TouchJoystick {
   private container: Phaser.GameObjects.Container;
-  private baseCenter = { x: 165, y: GAME_HEIGHT - 165 };
-  private readonly maxRadius = 68;
+  private baseCenter = { x: 118, y: GAME_HEIGHT - 118 };
+  private readonly maxRadius = 56;
+  private readonly deadzoneRatio = 0.14;
   private thumb: Phaser.GameObjects.Arc;
+  private directionGlow: Phaser.GameObjects.Arc;
   private activePointerId: number | null = null;
-  private runHeld = false;
-  private runBadge: Phaser.GameObjects.Text;
+  private interactCircle!: Phaser.GameObjects.Arc;
+  private interactSubText!: Phaser.GameObjects.Text;
+  private questBadgeDot!: Phaser.GameObjects.Arc;
 
   constructor(scene: Phaser.Scene, visible: boolean) {
     this.container = scene.add.container(0, 0).setDepth(8000).setVisible(visible);
 
-    // Vòng đế cần điều hướng ảo
+    // 1. Cần điều hướng ảo 360 độ góc dưới-trái (phong cách Ngọc Bích — Vàng Champagne)
     const baseOuter = scene.add
-      .circle(this.baseCenter.x, this.baseCenter.y, this.maxRadius + 16, HUE_PALETTE.darkWood, 0.58)
-      .setStrokeStyle(3, HUE_PALETTE.gold, 0.85)
+      .circle(this.baseCenter.x, this.baseCenter.y, this.maxRadius + 14, 0x153128, 0.56)
+      .setStrokeStyle(2, 0xe4c18c, 0.82)
       .setInteractive({ useHandCursor: true });
 
-    const baseInner = scene.add
-      .circle(this.baseCenter.x, this.baseCenter.y, this.maxRadius * 0.48, HUE_PALETTE.gold, 0.14);
+    const baseRing = scene.add
+      .circle(this.baseCenter.x, this.baseCenter.y, this.maxRadius, 0x1e4437, 0.25)
+      .setStrokeStyle(1, 0xe4c18c, 0.35);
+
+    this.directionGlow = scene.add
+      .circle(this.baseCenter.x, this.baseCenter.y, 18, 0xffe49c, 0.26)
+      .setVisible(false);
 
     this.thumb = scene.add
-      .circle(this.baseCenter.x, this.baseCenter.y, 32, HUE_PALETTE.ivory, 0.88)
-      .setStrokeStyle(3, HUE_PALETTE.gold, 1);
+      .circle(this.baseCenter.x, this.baseCenter.y, 26, 0xfdf5e2, 0.9)
+      .setStrokeStyle(2.5, 0xd4a857, 1);
 
-    const joyLabel = scene.add
-      .text(this.baseCenter.x, this.baseCenter.y + this.maxRadius + 30, 'Cần điều hướng', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '14px',
+    const joyHint = scene.add
+      .text(this.baseCenter.x, this.baseCenter.y + this.maxRadius + 24, 'Di chuyển 360°', {
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+        fontSize: '11.5px',
         fontStyle: 'bold',
-        color: HUE_PALETTE.ivoryHex,
+        color: '#EDE2CB',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setAlpha(0.86);
 
-    this.container.add([baseOuter, baseInner, this.thumb, joyLabel]);
+    this.container.add([baseOuter, baseRing, this.directionGlow, this.thumb, joyHint]);
 
-    // Cụm nút hành động cảm ứng bên phải
-    const interactBtn = this.createActionCircle(scene, GAME_WIDTH - 110, GAME_HEIGHT - 145, 44, 'E', 'Tương tác', () => {
-      gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'interact');
-    });
+    // 2. Cụm nút hành động ngữ cảnh MOBA góc dưới-phải
+    // Nút chính lớn nhất: Tương tác [E]
+    const interactBtn = this.createActionCircle(
+      scene,
+      GAME_WIDTH - 92,
+      GAME_HEIGHT - 96,
+      40,
+      'E',
+      'Tương tác',
+      true,
+      () => gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'interact')
+    );
+    this.interactCircle = interactBtn.circle;
+    this.interactSubText = interactBtn.subText;
 
-    const photoBtn = this.createActionCircle(scene, GAME_WIDTH - 220, GAME_HEIGHT - 115, 38, 'C', 'Chụp ảnh', () => {
-      gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'photograph');
-    });
+    // 3 nút phụ xếp vòng cung tự nhiên quanh nút Tương tác: Quan sát [O], Chụp ảnh [C], Nhiệm vụ [Q]
+    const observeBtn = this.createActionCircle(
+      scene,
+      GAME_WIDTH - 196,
+      GAME_HEIGHT - 74,
+      30,
+      'O',
+      'Quan sát',
+      false,
+      () => gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'observe')
+    );
 
-    const runBtnBg = scene.add
-      .circle(GAME_WIDTH - 195, GAME_HEIGHT - 225, 36, HUE_PALETTE.darkWood, 0.78)
-      .setStrokeStyle(3, HUE_PALETTE.gold, 0.9)
-      .setInteractive({ useHandCursor: true });
+    const photoBtn = this.createActionCircle(
+      scene,
+      GAME_WIDTH - 170,
+      GAME_HEIGHT - 166,
+      30,
+      'C',
+      'Chụp ảnh',
+      false,
+      () => gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'photograph')
+    );
 
-    this.runBadge = scene.add
-      .text(GAME_WIDTH - 195, GAME_HEIGHT - 225, 'Chạy', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '16px',
-        fontStyle: 'bold',
-        color: HUE_PALETTE.ivoryHex,
-      })
-      .setOrigin(0.5);
+    const questBtn = this.createActionCircle(
+      scene,
+      GAME_WIDTH - 80,
+      GAME_HEIGHT - 194,
+      30,
+      'Q',
+      'Nhiệm vụ',
+      false,
+      () => gameEvents.emit(GAME_EVENTS.TOUCH_ACTION, 'quest')
+    );
 
-    runBtnBg.on('pointerdown', () => {
-      this.runHeld = !this.runHeld;
-      runBtnBg.setFillStyle(this.runHeld ? HUE_PALETTE.jade : HUE_PALETTE.darkWood, 0.9);
-      this.runBadge.setText(this.runHeld ? 'Chạy ✓' : 'Chạy');
-    });
+    this.questBadgeDot = scene.add
+      .circle(GAME_WIDTH - 56, GAME_HEIGHT - 216, 6.5, 0xffd25a, 1)
+      .setStrokeStyle(1.8, 0x153128, 1)
+      .setVisible(false);
 
-    this.container.add([interactBtn, photoBtn, runBtnBg, this.runBadge]);
+    this.container.add([
+      interactBtn.container,
+      observeBtn.container,
+      photoBtn.container,
+      questBtn.container,
+      this.questBadgeDot,
+    ]);
 
-    // Xử lý kéo thả cần điều hướng
+    // 3. Kéo thả 360° (chuột & cảm ứng) + tự hồi tâm mượt
     baseOuter.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       this.activePointerId = pointer.id;
       this.updateThumb(pointer.x, pointer.y);
@@ -87,6 +132,12 @@ export class TouchJoystick {
         this.resetThumb();
       }
     });
+
+    scene.input.on('gameout', () => {
+      if (this.activePointerId !== null) {
+        this.resetThumb();
+      }
+    });
   }
 
   private createActionCircle(
@@ -96,40 +147,64 @@ export class TouchJoystick {
     radius: number,
     keyLabel: string,
     subLabel: string,
+    isPrimary: boolean,
     onPress: () => void
-  ): Phaser.GameObjects.Container {
+  ): {
+    container: Phaser.GameObjects.Container;
+    circle: Phaser.GameObjects.Arc;
+    subText: Phaser.GameObjects.Text;
+  } {
     const c = scene.add.container(x, y);
+    const fill = isPrimary ? 0x1e4b3c : 0x16332a;
+    const stroke = isPrimary ? 0xf2cf8a : 0xdcb982;
+
     const circle = scene.add
-      .circle(0, 0, radius, HUE_PALETTE.darkWood, 0.8)
-      .setStrokeStyle(3, HUE_PALETTE.goldBright, 0.95)
+      .circle(0, 0, radius, fill, 0.84)
+      .setStrokeStyle(isPrimary ? 2.5 : 1.8, stroke, 0.94)
       .setInteractive({ useHandCursor: true });
 
     const txt = scene.add
-      .text(0, -6, keyLabel, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '20px',
+      .text(0, isPrimary ? -7 : -6, keyLabel, {
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+        fontSize: isPrimary ? '19px' : '15px',
         fontStyle: 'bold',
-        color: HUE_PALETTE.goldBrightHex,
+        color: '#FFE7A8',
       })
       .setOrigin(0.5);
 
-    const sub = scene.add
-      .text(0, 14, subLabel, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '12px',
-        color: HUE_PALETTE.ivoryHex,
+    const subText = scene.add
+      .text(0, isPrimary ? 13 : 11, subLabel, {
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+        fontSize: isPrimary ? '11px' : '10px',
+        fontStyle: 'bold',
+        color: '#F5EFE0',
       })
       .setOrigin(0.5);
 
     circle.on('pointerdown', () => {
-      circle.setFillStyle(0x5a352c, 0.95);
+      circle.setScale(0.92);
+      circle.setFillStyle(0x2d6d58, 0.96);
       onPress();
     });
-    circle.on('pointerup', () => circle.setFillStyle(HUE_PALETTE.darkWood, 0.8));
-    circle.on('pointerout', () => circle.setFillStyle(HUE_PALETTE.darkWood, 0.8));
+    const resetVisual = () => {
+      circle.setScale(1);
+      circle.setFillStyle(fill, 0.84);
+    };
+    circle.on('pointerup', resetVisual);
+    circle.on('pointerout', resetVisual);
 
-    c.add([circle, txt, sub]);
-    return c;
+    c.add([circle, txt, subText]);
+    return { container: c, circle, subText };
+  }
+
+  public setInteractHighlight(hasTarget: boolean, shortVerb?: string): void {
+    this.interactCircle.setStrokeStyle(hasTarget ? 3 : 2.5, hasTarget ? 0xffe896 : 0xf2cf8a, 1);
+    this.interactCircle.setFillStyle(hasTarget ? 0x2a6952 : 0x1e4b3c, hasTarget ? 0.94 : 0.84);
+    this.interactSubText.setText(shortVerb ?? 'Tương tác');
+  }
+
+  public setQuestBadgeVisible(hasActiveOrReady: boolean): void {
+    this.questBadgeDot.setVisible(hasActiveOrReady);
   }
 
   private updateThumb(px: number, py: number): void {
@@ -139,19 +214,29 @@ export class TouchJoystick {
     const clamped = Math.min(dist, this.maxRadius);
     const angle = Math.atan2(dy, dx);
 
-    this.thumb.setPosition(
-      this.baseCenter.x + Math.cos(angle) * clamped,
-      this.baseCenter.y + Math.sin(angle) * clamped
-    );
+    const tx = this.baseCenter.x + Math.cos(angle) * clamped;
+    const ty = this.baseCenter.y + Math.sin(angle) * clamped;
+    this.thumb.setPosition(tx, ty);
+    this.directionGlow.setPosition(tx, ty).setVisible(clamped > this.maxRadius * this.deadzoneRatio);
 
-    const nx = dist > 6 ? (Math.cos(angle) * clamped) / this.maxRadius : 0;
-    const ny = dist > 6 ? (Math.sin(angle) * clamped) / this.maxRadius : 0;
-    gameEvents.emit(GAME_EVENTS.TOUCH_MOVE, { x: nx, y: ny, isRunning: this.runHeld });
+    const ratio = clamped / this.maxRadius;
+    if (ratio <= this.deadzoneRatio) {
+      gameEvents.emit(GAME_EVENTS.TOUCH_MOVE, { x: 0, y: 0, isRunning: false });
+      return;
+    }
+
+    // Analog speed scaling mượt mà sau deadzone; đẩy sát mép ngoài tự động chạy nhanh
+    const scaledMag = (ratio - this.deadzoneRatio) / (1 - this.deadzoneRatio);
+    const nx = Math.cos(angle) * scaledMag;
+    const ny = Math.sin(angle) * scaledMag;
+    const isRunning = ratio > 0.88;
+    gameEvents.emit(GAME_EVENTS.TOUCH_MOVE, { x: nx, y: ny, isRunning });
   }
 
   private resetThumb(): void {
     this.activePointerId = null;
     this.thumb.setPosition(this.baseCenter.x, this.baseCenter.y);
+    this.directionGlow.setVisible(false);
     gameEvents.emit(GAME_EVENTS.TOUCH_MOVE, { x: 0, y: 0, isRunning: false });
   }
 

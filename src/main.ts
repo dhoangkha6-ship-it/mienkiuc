@@ -18,26 +18,38 @@ import { SettingsScene } from './engine/scenes/SettingsScene';
 import { TestExplorationScene } from './engine/scenes/TestExplorationScene';
 import { WorldMapScene } from './engine/scenes/WorldMapScene';
 
-const config = createGameConfig([
-  BootScene,
-  LoadingScene,
-  MainMenuScene,
-  CharacterSelectScene,
-  TestExplorationScene,
-  HUDScene,
-  PauseScene,
-  SettingsScene,
-  WorldMapScene,
-  ChapterTransitionScene,
-  HiddenObjectScene,
-  PatternRestorationScene,
-  HistoricalTimelineScene,
-  PhotoHuntScene,
-  ArtifactInvestigationScene,
-  ArchitectureReconstructionScene,
-  AxialSymmetryScene,
-]);
+function isAdminPath(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/';
+  return normalized === '/admin' || normalized === '/admin/login' || normalized.startsWith('/admin/');
+}
 
-const game = new Phaser.Game(config);
+if (isAdminPath(window.location.pathname)) {
+  // Chạy hệ thống quản trị độc lập (/admin và /admin/login), KHÔNG khởi chạy Phaser canvas
+  document.title = 'MIỀN KÝ ỨC — Quản trị Hệ thống Trò chơi Giáo dục';
+  void import('./admin/AdminApp').then(({ mountAdminApp }) => {
+    mountAdminApp();
+  });
+} else {
+  const config = createGameConfig([
+    BootScene,
+    LoadingScene,
+    MainMenuScene,
+    CharacterSelectScene,
+    TestExplorationScene,
+    HUDScene,
+    PauseScene,
+    SettingsScene,
+    WorldMapScene,
+    ChapterTransitionScene,
+    HiddenObjectScene,
+    PatternRestorationScene,
+    HistoricalTimelineScene,
+    PhotoHuntScene,
+    ArtifactInvestigationScene,
+    ArchitectureReconstructionScene,
+    AxialSymmetryScene,
+  ]);
 
-(window as unknown as Record<string, unknown>).__PHASER_GAME__ = game;
+  const game = new Phaser.Game(config);
+  (window as unknown as Record<string, unknown>).__PHASER_GAME__ = game;
+}

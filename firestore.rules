@@ -1,0 +1,536 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'dhoangkha6@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwnerUid(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && isValidShortString(data.email, 3, 200)
+        && data.role == 'ADMIN'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && isValidId(data.uid)
+        && (!('email' in data) || isValidShortString(data.email, 3, 200))
+        && (!('displayName' in data) || isValidShortString(data.displayName, 1, 80))
+        && (data.role == 'PLAYER' || data.role == 'ADMIN')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAvatarMap(cfg) {
+      return cfg is map
+        && cfg.keys().hasAll(['gender', 'hairStyle', 'hairColor', 'outfit', 'backpack', 'accessory', 'skinTone'])
+        && cfg.keys().hasOnly(['gender', 'hairStyle', 'hairColor', 'outfit', 'backpack', 'accessory', 'skinTone'])
+        && (cfg.gender == 'male' || cfg.gender == 'female')
+        && isValidShortString(cfg.hairStyle, 1, 40)
+        && isValidShortString(cfg.hairColor, 1, 40)
+        && isValidShortString(cfg.outfit, 1, 40)
+        && isValidShortString(cfg.backpack, 1, 40)
+        && isValidShortString(cfg.accessory, 1, 40)
+        && isValidShortString(cfg.skinTone, 1, 40);
+    }
+
+    function isValidPlayerProfile(data, playerId) {
+      return data.keys().hasAll([
+          'playerId', 'ownerUid', 'displayName', 'characterGender',
+          'avatarConfiguration', 'status', 'createdAt', 'lastPlayedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'playerId', 'ownerUid', 'displayName', 'characterGender', 'avatarConfiguration',
+          'status', 'currentChapterId', 'currentLocation', 'playerX', 'playerY',
+          'completedQuestsCount', 'exploredLocationsCount', 'discoveredHotspotsCount',
+          'averageScore', 'totalPlaySeconds', 'exploredLocations', 'discoveredHotspotIds',
+          'npcTalkCounts', 'completedMiniGames', 'questProgress',
+          'createdAt', 'lastPlayedAt', 'updatedAt'
+        ])
+        && data.playerId == playerId
+        && isValidId(data.playerId)
+        && isValidId(data.ownerUid)
+        && isValidShortString(data.displayName, 2, 30)
+        && (data.characterGender == 'male' || data.characterGender == 'female')
+        && isValidAvatarMap(data.avatarConfiguration)
+        && (data.status == 'active' || data.status == 'disabled')
+        && (!('currentChapterId' in data) || isValidShortString(data.currentChapterId, 1, 64))
+        && (!('currentLocation' in data) || isValidShortString(data.currentLocation, 1, 120))
+        && (!('playerX' in data) || (data.playerX is number && data.playerX >= 0 && data.playerX <= 10000))
+        && (!('playerY' in data) || (data.playerY is number && data.playerY >= 0 && data.playerY <= 10000))
+        && (!('completedQuestsCount' in data) || (data.completedQuestsCount is number && data.completedQuestsCount >= 0 && data.completedQuestsCount <= 200))
+        && (!('exploredLocationsCount' in data) || (data.exploredLocationsCount is number && data.exploredLocationsCount >= 0 && data.exploredLocationsCount <= 200))
+        && (!('discoveredHotspotsCount' in data) || (data.discoveredHotspotsCount is number && data.discoveredHotspotsCount >= 0 && data.discoveredHotspotsCount <= 500))
+        && (!('averageScore' in data) || (data.averageScore is number && data.averageScore >= 0 && data.averageScore <= 100))
+        && (!('totalPlaySeconds' in data) || (data.totalPlaySeconds is number && data.totalPlaySeconds >= 0 && data.totalPlaySeconds <= 10000000))
+        && (!('exploredLocations' in data) || (data.exploredLocations is list && data.exploredLocations.size() <= 60 && (data.exploredLocations.size() == 0 || data.exploredLocations[0] is map)))
+        && (!('discoveredHotspotIds' in data) || (data.discoveredHotspotIds is list && data.discoveredHotspotIds.size() <= 120 && (data.discoveredHotspotIds.size() == 0 || data.discoveredHotspotIds[0] is string)))
+        && (!('npcTalkCounts' in data) || data.npcTalkCounts is map)
+        && (!('completedMiniGames' in data) || (data.completedMiniGames is list && data.completedMiniGames.size() <= 50 && (data.completedMiniGames.size() == 0 || data.completedMiniGames[0] is string)))
+        && (!('questProgress' in data) || data.questProgress is map)
+        && data.createdAt is timestamp
+        && data.lastPlayedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCharacterConfiguration(data, playerId) {
+      return data.keys().hasAll([
+          'playerId', 'ownerUid', 'gender', 'hairStyle', 'hairColor',
+          'outfit', 'backpack', 'accessory', 'skinTone', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'playerId', 'ownerUid', 'gender', 'hairStyle', 'hairColor',
+          'outfit', 'backpack', 'accessory', 'skinTone', 'updatedAt'
+        ])
+        && data.playerId == playerId
+        && isValidId(data.playerId)
+        && isValidId(data.ownerUid)
+        && (data.gender == 'male' || data.gender == 'female')
+        && isValidShortString(data.hairStyle, 1, 40)
+        && isValidShortString(data.hairColor, 1, 40)
+        && isValidShortString(data.outfit, 1, 40)
+        && isValidShortString(data.backpack, 1, 40)
+        && isValidShortString(data.accessory, 1, 40)
+        && isValidShortString(data.skinTone, 1, 40)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHeritageLocation(data, locationId) {
+      return data.keys().hasAll(['locationId', 'name', 'summary', 'displayOrder', 'lockState', 'publishState', 'updatedAt'])
+        && data.keys().hasOnly([
+          'locationId', 'name', 'zoneCode', 'imageUrl', 'summary', 'historicalInfo',
+          'references', 'discoveryPoints', 'displayOrder', 'lockState', 'publishState',
+          'relatedQuestIds', 'updatedAt'
+        ])
+        && data.locationId == locationId
+        && isValidId(data.locationId)
+        && isValidShortString(data.name, 2, 120)
+        && (!('zoneCode' in data) || isValidShortString(data.zoneCode, 1, 64))
+        && (!('imageUrl' in data) || isValidShortString(data.imageUrl, 0, 300))
+        && isValidShortString(data.summary, 1, 1200)
+        && (!('historicalInfo' in data) || isValidShortString(data.historicalInfo, 0, 4000))
+        && (!('references' in data) || (data.references is list && data.references.size() <= 20 && (data.references.size() == 0 || data.references[0] is string)))
+        && (!('discoveryPoints' in data) || (data.discoveryPoints is list && data.discoveryPoints.size() <= 30 && (data.discoveryPoints.size() == 0 || data.discoveryPoints[0] is string)))
+        && data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 500
+        && (data.lockState == 'open' || data.lockState == 'locked')
+        && (data.publishState == 'draft' || data.publishState == 'published' || data.publishState == 'hidden')
+        && (!('relatedQuestIds' in data) || (data.relatedQuestIds is list && data.relatedQuestIds.size() <= 30 && (data.relatedQuestIds.size() == 0 || data.relatedQuestIds[0] is string)))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNpcRecord(data, npcId) {
+      return data.keys().hasAll(['npcId', 'name', 'role', 'locationId', 'spawnX', 'spawnY', 'active', 'updatedAt'])
+        && data.keys().hasOnly([
+          'npcId', 'name', 'role', 'portraitKey', 'locationId', 'spawnX', 'spawnY',
+          'greetingTemplate', 'assignedQuestIds', 'active', 'routeName', 'updatedAt'
+        ])
+        && data.npcId == npcId
+        && isValidId(data.npcId)
+        && isValidShortString(data.name, 2, 80)
+        && isValidShortString(data.role, 2, 120)
+        && (!('portraitKey' in data) || isValidShortString(data.portraitKey, 0, 80))
+        && isValidShortString(data.locationId, 1, 80)
+        && data.spawnX is number && data.spawnX >= 0 && data.spawnX <= 5000
+        && data.spawnY is number && data.spawnY >= 0 && data.spawnY <= 5000
+        && (!('greetingTemplate' in data) || isValidShortString(data.greetingTemplate, 0, 1000))
+        && (!('assignedQuestIds' in data) || (data.assignedQuestIds is list && data.assignedQuestIds.size() <= 20 && (data.assignedQuestIds.size() == 0 || data.assignedQuestIds[0] is string)))
+        && data.active is bool
+        && (!('routeName' in data) || isValidShortString(data.routeName, 0, 100))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestRecord(data, questId) {
+      return data.keys().hasAll(['questId', 'title', 'locationId', 'giverNpcId', 'activityType', 'points', 'publishState', 'updatedAt'])
+        && data.keys().hasOnly([
+          'questId', 'title', 'locationId', 'giverNpcId', 'learningObjective', 'narrativeIntro',
+          'steps', 'activityType', 'completionCondition', 'points', 'learningFeedback',
+          'publishState', 'updatedAt'
+        ])
+        && data.questId == questId
+        && isValidId(data.questId)
+        && isValidShortString(data.title, 2, 140)
+        && isValidShortString(data.locationId, 1, 80)
+        && isValidShortString(data.giverNpcId, 1, 80)
+        && (!('learningObjective' in data) || isValidShortString(data.learningObjective, 0, 600))
+        && (!('narrativeIntro' in data) || isValidShortString(data.narrativeIntro, 0, 1200))
+        && (!('steps' in data) || (data.steps is list && data.steps.size() <= 15 && (data.steps.size() == 0 || data.steps[0] is string)))
+        && data.activityType in ['observe_architecture', 'find_details', 'artifact_discovery', 'quiz', 'puzzle', 'timeline', 'photography', 'evidence_decode']
+        && (!('completionCondition' in data) || isValidShortString(data.completionCondition, 0, 400))
+        && data.points is number && data.points >= 0 && data.points <= 1000
+        && (!('learningFeedback' in data) || isValidShortString(data.learningFeedback, 0, 1000))
+        && data.publishState in ['draft', 'published', 'hidden']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestProgress(data, progressId) {
+      return data.keys().hasAll(['progressId', 'playerId', 'ownerUid', 'questId', 'status', 'collectedEvidenceIds', 'updatedAt'])
+        && data.keys().hasOnly(['progressId', 'playerId', 'ownerUid', 'questId', 'status', 'collectedEvidenceIds', 'attempts', 'score', 'updatedAt'])
+        && data.progressId == progressId
+        && isValidId(data.progressId)
+        && isValidId(data.playerId)
+        && isValidId(data.ownerUid)
+        && isValidId(data.questId)
+        && data.status in ['locked', 'available', 'active', 'evidence_collected', 'ready_to_submit', 'completed']
+        && data.collectedEvidenceIds is list && data.collectedEvidenceIds.size() <= 25
+        && (data.collectedEvidenceIds.size() == 0 || data.collectedEvidenceIds[0] is string)
+        && (!('attempts' in data) || (data.attempts is number && data.attempts >= 0 && data.attempts <= 500))
+        && (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 100))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionItem(data, questionId) {
+      return data.keys().hasAll(['questionId', 'prompt', 'locationId', 'cognitiveLevel', 'questionType', 'correctAnswer', 'points', 'publishState', 'updatedAt'])
+        && data.keys().hasOnly([
+          'questionId', 'prompt', 'locationId', 'cognitiveLevel', 'questionType',
+          'options', 'correctAnswer', 'explanation', 'points', 'sourceCitation',
+          'shuffleOptions', 'publishState', 'updatedAt'
+        ])
+        && data.questionId == questionId
+        && isValidId(data.questionId)
+        && isValidShortString(data.prompt, 4, 800)
+        && isValidShortString(data.locationId, 1, 80)
+        && data.cognitiveLevel in ['remember', 'understand', 'apply', 'analyze']
+        && data.questionType in ['multiple_choice', 'true_false', 'matching', 'ordering', 'short_answer']
+        && (!('options' in data) || (data.options is list && data.options.size() <= 10 && (data.options.size() == 0 || data.options[0] is string)))
+        && isValidShortString(data.correctAnswer, 1, 400)
+        && (!('explanation' in data) || isValidShortString(data.explanation, 0, 1000))
+        && data.points is number && data.points >= 0 && data.points <= 100
+        && (!('sourceCitation' in data) || isValidShortString(data.sourceCitation, 0, 300))
+        && (!('shuffleOptions' in data) || data.shuffleOptions is bool)
+        && data.publishState in ['draft', 'published', 'hidden']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearningResult(data, resultId) {
+      return data.keys().hasAll(['resultId', 'playerId', 'ownerUid', 'displayName', 'activityType', 'score', 'maxScore', 'attempts', 'durationSeconds', 'completedAt'])
+        && data.keys().hasOnly(['resultId', 'playerId', 'ownerUid', 'displayName', 'locationId', 'questId', 'activityType', 'score', 'maxScore', 'attempts', 'durationSeconds', 'completedAt'])
+        && data.resultId == resultId
+        && isValidId(data.resultId)
+        && isValidId(data.playerId)
+        && isValidId(data.ownerUid)
+        && isValidShortString(data.displayName, 2, 30)
+        && (!('locationId' in data) || isValidShortString(data.locationId, 1, 80))
+        && (!('questId' in data) || isValidShortString(data.questId, 1, 80))
+        && isValidShortString(data.activityType, 2, 60)
+        && data.score is number && data.score >= 0 && data.score <= 1000
+        && data.maxScore is number && data.maxScore >= 1 && data.maxScore <= 1000
+        && data.attempts is number && data.attempts >= 1 && data.attempts <= 500
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 86400
+        && data.completedAt is timestamp;
+    }
+
+    function isValidActivityLog(data, logId) {
+      return data.keys().hasAll(['logId', 'actorUid', 'actorRole', 'action', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['logId', 'actorUid', 'actorRole', 'playerId', 'action', 'targetId', 'summary', 'createdAt'])
+        && data.logId == logId
+        && isValidId(data.logId)
+        && isValidId(data.actorUid)
+        && (data.actorRole == 'PLAYER' || data.actorRole == 'ADMIN')
+        && (!('playerId' in data) || isValidShortString(data.playerId, 1, 80))
+        && isValidShortString(data.action, 2, 100)
+        && (!('targetId' in data) || isValidShortString(data.targetId, 1, 100))
+        && isValidShortString(data.summary, 2, 400)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSystemSettings(data, settingId) {
+      return data.keys().hasAll(['settingId', 'defaultGraphicsQuality', 'defaultReducedMotion', 'defaultAudioVolume', 'allowGuestOfflinePlay', 'updatedAt'])
+        && data.keys().hasOnly(['settingId', 'defaultGraphicsQuality', 'defaultReducedMotion', 'defaultAudioVolume', 'allowGuestOfflinePlay', 'maintenanceNotice', 'updatedBy', 'updatedAt'])
+        && data.settingId == settingId
+        && isValidId(data.settingId)
+        && (data.defaultGraphicsQuality == 'high' || data.defaultGraphicsQuality == 'optimized')
+        && data.defaultReducedMotion is bool
+        && data.defaultAudioVolume is number && data.defaultAudioVolume >= 0 && data.defaultAudioVolume <= 1
+        && data.allowGuestOfflinePlay is bool
+        && (!('maintenanceNotice' in data) || isValidShortString(data.maintenanceNotice, 0, 300))
+        && (!('updatedBy' in data) || isValidShortString(data.updatedBy, 0, 128))
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks (Exhaustive Match for Every Blueprint Collection)
+    // =========================================================================
+
+    // Connectivity probe doc (read-only ping)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isAdmin()
+        && isValidAdminRecord(incoming())
+        && incoming().uid == uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(uid) && isBootstrappedAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwnerUid(userId)
+        && isValidUserAccount(incoming(), userId)
+        && (incoming().role == 'PLAYER' || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isOwnerUid(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /playerProfiles/{playerId} {
+      allow get: if isValidId(playerId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(playerId)
+        && isVerifiedUser()
+        && isValidPlayerProfile(incoming(), playerId)
+        && (isAdmin() || (incoming().ownerUid == request.auth.uid && incoming().status == 'active'))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(playerId)
+        && isVerifiedUser()
+        && isValidPlayerProfile(incoming(), playerId)
+        && incoming().playerId == existing().playerId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && existing().status == 'active'
+            && incoming().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'characterGender', 'avatarConfiguration',
+              'currentChapterId', 'currentLocation', 'playerX', 'playerY',
+              'completedQuestsCount', 'exploredLocationsCount', 'discoveredHotspotsCount',
+              'averageScore', 'totalPlaySeconds', 'exploredLocations', 'discoveredHotspotIds',
+              'npcTalkCounts', 'completedMiniGames', 'questProgress',
+              'lastPlayedAt', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(playerId) && isAdmin();
+    }
+
+    match /characterConfigurations/{playerId} {
+      allow get: if isValidId(playerId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(playerId)
+        && isVerifiedUser()
+        && isValidCharacterConfiguration(incoming(), playerId)
+        && (isAdmin() || incoming().ownerUid == request.auth.uid)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(playerId)
+        && isVerifiedUser()
+        && isValidCharacterConfiguration(incoming(), playerId)
+        && incoming().playerId == existing().playerId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'gender', 'hairStyle', 'hairColor', 'outfit', 'backpack', 'accessory', 'skinTone', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(playerId) && isAdmin();
+    }
+
+    match /heritageLocations/{locationId} {
+      allow get: if isValidId(locationId) && (existing().publishState == 'published' || isAdmin());
+      allow list: if resource.data.publishState == 'published' || isAdmin();
+      allow create: if isValidId(locationId)
+        && isAdmin()
+        && isValidHeritageLocation(incoming(), locationId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(locationId)
+        && isAdmin()
+        && isValidHeritageLocation(incoming(), locationId)
+        && incoming().locationId == existing().locationId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(locationId) && isAdmin();
+    }
+
+    match /npcs/{npcId} {
+      allow get: if isValidId(npcId) && (existing().active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(npcId)
+        && isAdmin()
+        && isValidNpcRecord(incoming(), npcId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(npcId)
+        && isAdmin()
+        && isValidNpcRecord(incoming(), npcId)
+        && incoming().npcId == existing().npcId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(npcId) && isAdmin();
+    }
+
+    match /quests/{questId} {
+      allow get: if isValidId(questId) && (existing().publishState == 'published' || isAdmin());
+      allow list: if resource.data.publishState == 'published' || isAdmin();
+      allow create: if isValidId(questId)
+        && isAdmin()
+        && isValidQuestRecord(incoming(), questId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(questId)
+        && isAdmin()
+        && isValidQuestRecord(incoming(), questId)
+        && incoming().questId == existing().questId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(questId) && isAdmin();
+    }
+
+    match /questProgress/{progressId} {
+      allow get: if isValidId(progressId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(progressId)
+        && isVerifiedUser()
+        && isValidQuestProgress(incoming(), progressId)
+        && (isAdmin() || incoming().ownerUid == request.auth.uid)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(progressId)
+        && isVerifiedUser()
+        && isValidQuestProgress(incoming(), progressId)
+        && incoming().progressId == existing().progressId
+        && incoming().playerId == existing().playerId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().questId == existing().questId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerUid == request.auth.uid
+            && existing().status != 'completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'collectedEvidenceIds', 'attempts', 'score', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(progressId) && isAdmin();
+    }
+
+    match /questionBank/{questionId} {
+      allow get: if isValidId(questionId) && (existing().publishState == 'published' || isAdmin());
+      allow list: if resource.data.publishState == 'published' || isAdmin();
+      allow create: if isValidId(questionId)
+        && isAdmin()
+        && isValidQuestionItem(incoming(), questionId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(questionId)
+        && isAdmin()
+        && isValidQuestionItem(incoming(), questionId)
+        && incoming().questionId == existing().questionId
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(questionId) && isAdmin();
+    }
+
+    match /learningResults/{resultId} {
+      allow get: if isValidId(resultId) && (isAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(resultId)
+        && isVerifiedUser()
+        && isValidLearningResult(incoming(), resultId)
+        && (isAdmin() || incoming().ownerUid == request.auth.uid)
+        && incoming().completedAt == request.time;
+      allow update: if isValidId(resultId)
+        && isAdmin()
+        && isValidLearningResult(incoming(), resultId)
+        && incoming().resultId == existing().resultId
+        && incoming().ownerUid == existing().ownerUid;
+      allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || (isVerifiedUser() && existing().actorUid == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.actorUid == request.auth.uid);
+      allow create: if isValidId(logId)
+        && isVerifiedUser()
+        && isValidActivityLog(incoming(), logId)
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && (incoming().actorRole == 'PLAYER' || isAdmin());
+      allow update, delete: if false;
+    }
+
+    match /systemSettings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'global' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidSystemSettings(incoming(), settingId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidSystemSettings(incoming(), settingId)
+        && incoming().settingId == existing().settingId
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+  }
+}

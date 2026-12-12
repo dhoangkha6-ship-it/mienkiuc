@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { HUE_PALETTE } from '../../config/qualityPresets';
 import type { NPCData, QuestStatus } from '../../content/types';
 
 export class NPCEntity {
@@ -9,17 +8,18 @@ export class NPCEntity {
   private nameLabel: Phaser.GameObjects.Text;
   private questMarker: Phaser.GameObjects.Text;
 
-  private readonly baseScale = 0.24;
-  private readonly walkSpeed = 58;
+  private readonly baseScale = 0.29;
+  private readonly walkSpeed = 56;
   private idlePhase = Math.random() * Math.PI * 2;
   private waypointIndex = 0;
   private pauseTimer = 0;
   private isConversing = false;
+  private proximityFocused = false;
 
   constructor(scene: Phaser.Scene, data: NPCData, startX: number, startY: number) {
     this.data = data;
 
-    this.shadow = scene.add.ellipse(startX, startY - 4, 46, 16, HUE_PALETTE.shadow, 0.3).setDepth(999 + startY);
+    this.shadow = scene.add.ellipse(startX, startY - 4, 48, 16, 0x1c2b27, 0.3).setDepth(999 + startY);
 
     this.sprite = scene.add
       .image(startX, startY, data.spriteKey)
@@ -27,34 +27,42 @@ export class NPCEntity {
       .setScale(this.baseScale)
       .setDepth(1000 + startY);
 
+    // Nhãn tên ẩn mặc định — chỉ hiện mượt mà khi người chơi tiến lại gần (xóa hoàn toàn khung nâu thô)
     this.nameLabel = scene.add
-      .text(startX, startY - 140, data.name, {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '15px',
+      .text(startX, startY - 156, data.name, {
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+        fontSize: '14px',
         fontStyle: 'bold',
-        color: HUE_PALETTE.ivoryHex,
-        backgroundColor: 'rgba(62, 39, 35, 0.82)',
-        padding: { x: 8, y: 3 },
+        color: '#FFF6E5',
+        backgroundColor: 'rgba(30, 62, 52, 0.86)',
+        padding: { x: 10, y: 4 },
       })
       .setOrigin(0.5)
-      .setDepth(4500);
+      .setDepth(5500)
+      .setAlpha(0)
+      .setVisible(false);
 
+    // Ký hiệu nhiệm vụ tinh tế không nền nâu cục mịch
     this.questMarker = scene.add
-      .text(startX, startY - 170, '', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '20px',
+      .text(startX, startY - 184, '', {
+        fontFamily: '"Lora", Georgia, serif',
+        fontSize: '24px',
         fontStyle: 'bold',
-        color: HUE_PALETTE.goldBrightHex,
-        backgroundColor: 'rgba(62, 39, 35, 0.9)',
-        padding: { x: 8, y: 2 },
+        color: '#FCE39D',
+        stroke: '#1E3C32',
+        strokeThickness: 5,
       })
       .setOrigin(0.5)
-      .setDepth(4501)
+      .setDepth(5501)
       .setVisible(false);
   }
 
   public getPosition(): { x: number; y: number } {
     return { x: this.sprite.x, y: this.sprite.y };
+  }
+
+  public setProximityFocus(isNear: boolean): void {
+    this.proximityFocused = isNear;
   }
 
   public setConversing(active: boolean, playerX?: number): void {
@@ -71,13 +79,13 @@ export class NPCEntity {
     }
 
     if (status === 'available') {
-      this.questMarker.setText('!').setColor('#FFE58F').setVisible(true);
+      this.questMarker.setText('!').setColor('#FCE39D').setVisible(true);
     } else if (status === 'active' || status === 'evidence_collected') {
-      this.questMarker.setText('?').setColor('#D9D9D9').setVisible(true);
+      this.questMarker.setText('?').setColor('#E6EDE9').setVisible(true);
     } else if (status === 'ready_to_submit') {
-      this.questMarker.setText('?').setColor('#FFD666').setVisible(true);
+      this.questMarker.setText('?').setColor('#FFE28A').setVisible(true);
     } else if (status === 'completed') {
-      this.questMarker.setText('✓').setColor('#95DE64').setVisible(true);
+      this.questMarker.setText('✓').setColor('#A6E7BE').setVisible(true);
     }
   }
 
@@ -114,21 +122,27 @@ export class NPCEntity {
 
     // Hoạt ảnh đứng yên (nhịp thở nhẹ) hoặc nhịp bước đi
     if (!reducedMotion) {
-      const bobAmp = isWalking ? 0.025 : 0.012;
-      const freq = isWalking ? 3.2 : 1.0;
+      const bobAmp = isWalking ? 0.022 : 0.01;
+      const freq = isWalking ? 3.1 : 1.0;
       const sy = this.baseScale * (1 + Math.sin(this.idlePhase * freq) * bobAmp);
       this.sprite.setScale(this.baseScale, sy);
     } else {
       this.sprite.setScale(this.baseScale, this.baseScale);
     }
 
-    // Đồng bộ Y-sorting & nhãn tên
+    // Đồng bộ Y-sorting & nhãn tên ngữ cảnh mượt mà
     const x = this.sprite.x;
     const y = this.sprite.y;
     this.sprite.setDepth(1000 + y);
     this.shadow.setPosition(x, y - 4).setDepth(999 + y);
-    this.nameLabel.setPosition(x, y - 140);
+
+    const targetAlpha = this.proximityFocused || this.isConversing ? 1 : 0;
+    const nextAlpha = Phaser.Math.Linear(this.nameLabel.alpha, targetAlpha, 0.18);
+    this.nameLabel.setAlpha(nextAlpha < 0.02 ? 0 : nextAlpha);
+    this.nameLabel.setVisible(this.nameLabel.alpha > 0.02);
+    this.nameLabel.setPosition(x, y - 156);
+
     const markerBob = reducedMotion ? 0 : Math.sin(this.idlePhase * 1.4) * 3;
-    this.questMarker.setPosition(x, y - 172 + markerBob);
+    this.questMarker.setPosition(x, y - (this.nameLabel.visible ? 186 : 164) + markerBob);
   }
 }

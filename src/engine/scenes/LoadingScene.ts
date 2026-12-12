@@ -1,65 +1,40 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../../config/gameConfig';
-import { HUE_PALETTE } from '../../config/qualityPresets';
+import ch01ObliqueMapUrl from '../../assets/images/hue_ch01_imperial_map_oblique_1797051089479.jpg';
+import titleBackgroundUrl from '../../assets/images/hue_ngomon_authentic_16x9_1797050239896.jpg';
+import { SCENE_KEYS } from '../../config/gameConfig';
 
+/**
+ * Silent Background Asset Loader.
+ * Never renders a percentage bar, loading screen, or splash overlay before the Start Screen.
+ * Preloads Chapter 01 gameplay assets quietly in the background while the player views the Start Screen.
+ */
 export class LoadingScene extends Phaser.Scene {
+  private silent = true;
+
   constructor() {
     super(SCENE_KEYS.LOADING);
   }
 
+  init(data?: { silent?: boolean }): void {
+    this.silent = data?.silent !== false;
+  }
+
   preload(): void {
-    this.cameras.main.setBackgroundColor('#1e1613');
-
-    const cx = GAME_WIDTH / 2;
-    const cy = GAME_HEIGHT / 2;
-
-    this.add
-      .text(cx, cy - 110, 'HUẾ: MIỀN KÝ ỨC', {
-        fontFamily: '"Times New Roman", "Segoe UI", serif',
-        fontSize: '54px',
-        fontStyle: 'bold',
-        color: HUE_PALETTE.ivoryHex,
-      })
-      .setOrigin(0.5);
-
-    this.add
-      .text(cx, cy - 52, 'Đang tải tài nguyên mỹ thuật Chương 01: Hoàng thành Huế...', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '22px',
-        color: HUE_PALETTE.goldBrightHex,
-      })
-      .setOrigin(0.5);
-
-    const barWidth = 680;
-    const barHeight = 24;
-    this.add
-      .rectangle(cx, cy + 20, barWidth + 8, barHeight + 8, HUE_PALETTE.darkWood)
-      .setStrokeStyle(2, HUE_PALETTE.gold);
-
-    const progressFill = this.add.rectangle(cx - barWidth / 2, cy + 20, 0, barHeight, HUE_PALETTE.gold).setOrigin(0, 0.5);
-    const percentText = this.add
-      .text(cx, cy + 68, '0%', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '20px',
-        color: HUE_PALETTE.ivoryHex,
-      })
-      .setOrigin(0.5);
-
-    this.load.on('progress', (value: number) => {
-      progressFill.width = Math.max(8, barWidth * value);
-      percentText.setText(`${Math.round(value * 100)}%`);
-    });
+    if (this.silent) {
+      this.cameras.main.setVisible(false);
+    }
 
     // Bản đồ chuẩn Tiled JSON 11 lớp (Chương 01: Hoàng thành Huế & Nội điện Điện Thái Hòa)
     const ch01Maps = 'assets/chapters/ch01_hoang_thanh/maps';
     this.load.json('map_ch01_imperial_courtyard', `${ch01Maps}/ch01_imperial_courtyard.json`);
     this.load.json('map_ch01_thaihoa_hall', `${ch01Maps}/ch01_thaihoa_hall.json`);
 
-    // Nạp toàn bộ tài nguyên mỹ thuật đã kiểm duyệt từ Giai đoạn 02 + Bản đồ Thế giới Huế
-    this.load.image('bg_title_hue', 'assets/worldmap/g10a_title_background.jpg');
+    // Tranh nền & Bản đồ môi trường vẽ tay 2D góc nhìn oblique top-down Chương 01
+    this.load.image('bg_title_hue', titleBackgroundUrl);
+    this.load.image('map_ch01_oblique_art', ch01ObliqueMapUrl);
     this.load.image('hue_world_map', 'assets/world_map/hue_world_map.jpg');
 
-    // Mặt nền & nước Chương 01
+    // Mặt nền & nước Chương 01 (dùng cho nội điện & mini-game)
     const ch01 = 'assets/chapters/ch01_hoang_thanh/sprites';
     this.load.image('ground_battrang_tiles', `${ch01}/ground/ground_battrang_tiles.png`);
     this.load.image('ground_bluestone_path', `${ch01}/ground/ground_bluestone_path.png`);
@@ -133,6 +108,12 @@ export class LoadingScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.scene.start(SCENE_KEYS.MAIN_MENU);
+    this.registry.set('coreAssetsLoaded', true);
+    this.game.events.emit('core-assets-ready');
+    if (this.silent) {
+      this.scene.stop();
+    } else {
+      this.scene.start(SCENE_KEYS.MAIN_MENU);
+    }
   }
 }

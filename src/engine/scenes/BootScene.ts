@@ -9,6 +9,12 @@ import { questEngine } from '../../systems/QuestEngine';
 import { saveSystem } from '../../systems/SaveSystem';
 import { audioManager } from '../audio/AudioManager';
 
+/**
+ * BootScene — Instant Start Screen bootstrapper.
+ * Initializes core engine state silently and launches MainMenuScene immediately
+ * with zero percentage loading screen or splash delay, while preloading gameplay
+ * assets quietly in the background via LoadingScene (silent mode).
+ */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super(SCENE_KEYS.BOOT);
@@ -26,6 +32,10 @@ export class BootScene extends Phaser.Scene {
     dialogueEngine.registerTrees([...CH01_DIALOGUE_TREES, ...CH02_DIALOGUE_TREES]);
 
     this.registry.set('settings', settings);
-    this.scene.start(SCENE_KEYS.LOADING);
+    this.registry.set('coreAssetsLoaded', false);
+
+    // Launch instant Start Screen immediately AND start silent background preload
+    this.scene.launch(SCENE_KEYS.LOADING, { silent: true });
+    this.scene.start(SCENE_KEYS.MAIN_MENU);
   }
 }

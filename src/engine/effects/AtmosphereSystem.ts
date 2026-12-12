@@ -69,7 +69,8 @@ export class AtmosphereSystem {
     waterRects: Phaser.Geom.Rectangle[],
     foliage: Phaser.GameObjects.Image[],
     flags: Phaser.GameObjects.Container[],
-    settings: UserSettings
+    settings: UserSettings,
+    isPaintedMap = false
   ) {
     this.scene = scene;
     this.worldWidth = worldWidth;
@@ -77,7 +78,7 @@ export class AtmosphereSystem {
     this.foliage = foliage;
     this.flags = flags;
 
-    this.initWaterDetails(waterRects);
+    this.initWaterDetails(waterRects, isPaintedMap);
     this.initBirds();
     this.initButterflies(waterRects);
     this.initAtmosphericMotes();
@@ -121,16 +122,21 @@ export class AtmosphereSystem {
     };
   }
 
-  private initWaterDetails(waterRects: Phaser.Geom.Rectangle[]): void {
+  private initWaterDetails(waterRects: Phaser.Geom.Rectangle[], isPaintedMap: boolean): void {
     for (const rect of waterRects) {
-      // 1. Gợn sóng lấp lánh
+      // 1. Gợn sóng lấp lánh tinh tế
       for (let i = 0; i < 6; i++) {
         const rx = rect.x + 56 + Math.random() * Math.max(40, rect.width - 112);
         const ry = rect.y + 36 + Math.random() * Math.max(40, rect.height - 72);
         const ripple = this.scene.add
-          .ellipse(rx, ry, 30 + Math.random() * 24, 8 + Math.random() * 4, 0xedf8fb, 0.24)
+          .ellipse(rx, ry, 28 + Math.random() * 22, 6 + Math.random() * 3, 0xedf8fb, isPaintedMap ? 0.16 : 0.24)
           .setDepth(27);
         this.ripples.push(ripple);
+      }
+
+      if (isPaintedMap) {
+        // Bản đồ vẽ tay đã có sẵn lá sen, hoa sen và sắc nước phản chiếu tự nhiên
+        continue;
       }
 
       // 2. Phản chiếu sắc vàng hổ phách & đỏ son mềm mại của kiến trúc trên mặt nước

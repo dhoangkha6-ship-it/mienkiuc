@@ -24,7 +24,7 @@ export const DEFAULT_USER_SETTINGS: UserSettings = {
   textSize: 'normal',
   reducedMotion: false,
   playMode: 'guided',
-  touchControls: false,
+  touchControls: true,
 };
 
 export interface QualityPresetConfig {

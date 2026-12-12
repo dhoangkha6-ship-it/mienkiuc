@@ -103,6 +103,7 @@ export interface CapturedPhotoEntry {
 }
 
 export interface FieldJournalContext {
+  playerDisplayName?: string;
   exploredLocations: ExploredLocationEntry[];
   discoveredHotspotIds: string[];
   photos: CapturedPhotoEntry[];
@@ -176,52 +177,53 @@ export class FieldJournalOverlay {
 
     // Phông mờ toàn màn hình
     const dimmer = this.scene.add
-      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x16100c, 0.78)
+      .rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x101f1a, 0.76)
       .setScrollFactor(0)
       .setInteractive();
     c.add(dimmer);
 
-    // Bìa sổ tay nhà nghiên cứu điền dã
+    // Bìa sổ tay nhà nghiên cứu điền dã (Ngọc bích cung đình + giấy ngà ấm + viền vàng champagne)
     const bookW = 1640;
     const bookH = 920;
     const cover = this.scene.add
-      .rectangle(0, 0, bookW + 22, bookH + 22, HUE_PALETTE.vermilion, 1)
-      .setStrokeStyle(4, HUE_PALETTE.gold, 1);
+      .rectangle(0, 0, bookW + 20, bookH + 20, 0x264c40, 1)
+      .setStrokeStyle(3, 0xe4c18c, 0.96);
     const paper = this.scene.add
-      .rectangle(0, 0, bookW, bookH, HUE_PALETTE.ivory, 1)
-      .setStrokeStyle(2, HUE_PALETTE.gold, 0.9);
+      .rectangle(0, 0, bookW, bookH, 0xfff8eb, 1)
+      .setStrokeStyle(2, 0xd8b578, 0.9);
     c.add([cover, paper]);
 
     // Thanh tiêu đề sổ tay
-    const headerBar = this.scene.add.rectangle(0, -bookH / 2 + 44, bookW, 88, HUE_PALETTE.darkWood, 0.98);
-    const title = this.scene.add.text(-bookW / 2 + 36, -bookH / 2 + 16, 'SỔ TAY NGHIÊN CỨU ĐIỀN DÃ — HUẾ: MIỀN KÝ ỨC', {
-      fontFamily: '"Times New Roman", "Segoe UI", serif',
-      fontSize: '30px',
+    const headerBar = this.scene.add.rectangle(0, -bookH / 2 + 44, bookW, 88, 0x1e3f35, 0.98);
+    const title = this.scene.add.text(-bookW / 2 + 36, -bookH / 2 + 16, 'SỔ TAY NGHIÊN CỨU ĐIỀN DÃ — MIỀN KÝ ỨC', {
+      fontFamily: '"Lora", Georgia, serif',
+      fontSize: '28px',
       fontStyle: 'bold',
-      color: HUE_PALETTE.goldBrightHex,
+      color: '#FCE6B4',
     });
+    const explorerLabel = this.ctx.playerDisplayName?.trim() || saveSystem.getProfileLabel();
     const subtitle = this.scene.add.text(
       -bookW / 2 + 36,
       -bookH / 2 + 54,
-      `Hồ sơ: ${saveSystem.getProfileLabel()}  •  Lưu cục bộ IndexedDB (bảo vệ quyền riêng tư học sinh)`,
+      `Nhà thám hiểm: ${explorerLabel}  •  Tiến trình lưu đồng bộ an toàn`,
       {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
         fontSize: '14px',
-        color: '#e5d4b7',
+        color: '#DCE7E1',
       }
     );
 
     const closeBtn = this.scene.add
-      .rectangle(bookW / 2 - 108, -bookH / 2 + 44, 170, 46, HUE_PALETTE.vermilion, 1)
-      .setStrokeStyle(2, HUE_PALETTE.goldBright)
+      .rectangle(bookW / 2 - 108, -bookH / 2 + 44, 170, 44, 0x315b4d, 1)
+      .setStrokeStyle(1.5, 0xe4c18c)
       .setScrollFactor(0)
       .setInteractive({ useHandCursor: true });
     const closeLabel = this.scene.add
       .text(bookW / 2 - 108, -bookH / 2 + 44, 'Đóng [J / Esc]', {
-        fontFamily: '"Segoe UI", system-ui, sans-serif',
-        fontSize: '16px',
+        fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+        fontSize: '15px',
         fontStyle: 'bold',
-        color: HUE_PALETTE.ivoryHex,
+        color: '#FFF6E5',
       })
       .setOrigin(0.5);
     closeBtn.on('pointerdown', () => {
@@ -238,16 +240,16 @@ export class FieldJournalOverlay {
       const tx = startTabX + idx * (tabW + 8);
       const isSelected = tab.id === this.activeTab;
       const tBg = this.scene.add
-        .rectangle(tx, tabY, tabW, 44, isSelected ? HUE_PALETTE.vermilion : 0xeadfc8, 1)
-        .setStrokeStyle(2, isSelected ? HUE_PALETTE.goldBright : 0xc2ab84)
+        .rectangle(tx, tabY, tabW, 42, isSelected ? 0x2d584a : 0xf1e8d6, 1)
+        .setStrokeStyle(1.5, isSelected ? 0xe4c18c : 0xc9b896)
         .setScrollFactor(0)
         .setInteractive({ useHandCursor: true });
       const tLabel = this.scene.add
         .text(tx, tabY, tab.label, {
-          fontFamily: '"Segoe UI", system-ui, sans-serif',
-          fontSize: '15px',
+          fontFamily: '"Be Vietnam Pro", "Segoe UI", sans-serif',
+          fontSize: '14px',
           fontStyle: 'bold',
-          color: isSelected ? '#fff8ea' : '#3a2a1e',
+          color: isSelected ? '#FFF8EA' : '#2E433B',
         })
         .setOrigin(0.5);
       tBg.on('pointerdown', () => {
@@ -261,7 +263,7 @@ export class FieldJournalOverlay {
     });
 
     // Đường phân tách dưới thanh tab
-    c.add(this.scene.add.rectangle(0, tabY + 28, bookW - 48, 2, HUE_PALETTE.gold, 0.75));
+    c.add(this.scene.add.rectangle(0, tabY + 28, bookW - 48, 2, 0xd8b578, 0.78));
 
     const contentTop = tabY + 48;
     const contentLeft = -bookW / 2 + 38;

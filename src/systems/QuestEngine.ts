@@ -2,9 +2,22 @@ import type { JournalRecordTemplate, QuestDefinition, QuestObjective, QuestObjec
 import { GAME_EVENTS, gameEvents } from './EventBus';
 import type { QuestProgressRecord } from './SaveSystem';
 
+export interface ActiveQuestSummary {
+  questId: string;
+  title: string;
+  status: QuestStatus;
+  completedObjectives: number;
+  totalObjectives: number;
+  nextObjectiveLabel: string;
+  nextObjectiveHint: string;
+  nextObjectiveType?: QuestObjectiveType;
+  nextObjectiveTargetId?: string;
+}
+
 export class QuestEngine {
   private definitions = new Map<string, QuestDefinition>();
   private progress = new Map<string, QuestProgressRecord>();
+  private activeQuestId: string | null = null;
 
   public registerQuests(quests: QuestDefinition[]): void {
     for (const q of quests) {
@@ -19,6 +32,7 @@ export class QuestEngine {
       }
     }
     this.recomputeLockedQuests();
+    this.syncActiveQuestFocus();
   }
 
   public resetAll(): void {
@@ -29,6 +43,7 @@ export class QuestEngine {
         collectedEvidenceIds: [],
       });
     }
+    this.activeQuestId = null;
   }
 
   public hydrate(records: Record<string, QuestProgressRecord>): void {
@@ -43,6 +58,7 @@ export class QuestEngine {
       }
     }
     this.recomputeLockedQuests();
+    this.syncActiveQuestFocus();
   }
 
   public serialize(): Record<string, QuestProgressRecord> {
@@ -81,6 +97,20 @@ export class QuestEngine {
     return rec ? { ...rec, collectedEvidenceIds: [...rec.collectedEvidenceIds] } : undefined;
   }
 
+  public getActiveQuestId(): string | null {
+    this.syncActiveQuestFocus();
+    return this.activeQuestId;
+  }
+
+  public setActiveQuestId(questId: string | null): void {
+    if (questId && this.definitions.has(questId)) {
+      this.activeQuestId = questId;
+    } else {
+      this.activeQuestId = null;
+      this.syncActiveQuestFocus();
+    }
+  }
+
   public startQuest(questId: string): boolean {
     const rec = this.progress.get(questId);
     if (!rec || rec.status !== 'available') {
@@ -88,7 +118,14 @@ export class QuestEngine {
       return false;
     }
     rec.status = 'active';
+    this.activeQuestId = questId;
     this.emitUpdate(questId);
+    gameEvents.emit(GAME_EVENTS.QUEST_ACCEPTED, {
+      questId,
+      def: this.definitions.get(questId),
+      progress: this.getProgress(questId),
+      summary: this.getActiveQuestSummary(),
+    });
     return true;
   }
 
@@ -115,6 +152,7 @@ export class QuestEngine {
       if (changed) {
         const allDone = def.objectives.every((o) => rec.collectedEvidenceIds.includes(o.id));
         rec.status = allDone ? 'ready_to_submit' : 'evidence_collected';
+        this.activeQuestId = questId;
         updatedQuestIds.push(questId);
         this.emitUpdate(questId);
       }
@@ -130,6 +168,10 @@ export class QuestEngine {
     rec.status = 'completed';
     rec.completedAt = new Date().toISOString();
     this.recomputeLockedQuests();
+    if (this.activeQuestId === questId) {
+      this.activeQuestId = null;
+      this.syncActiveQuestFocus();
+    }
     this.emitUpdate(questId);
     return true;
   }
@@ -145,6 +187,36 @@ export class QuestEngine {
     const next = this.getNextMissingObjective(questId);
     if (!next) return 'Em đã hoàn thành mọi mục tiêu rồi, hãy báo cáo kết quả nhé!';
     return next.hint;
+  }
+
+  public getActiveQuestSummary(): ActiveQuestSummary | null {
+    this.syncActiveQuestFocus();
+    if (!this.activeQuestId) return null;
+    const def = this.definitions.get(this.activeQuestId);
+    const rec = this.progress.get(this.activeQuestId);
+    if (!def || !rec) return null;
+    if (rec.status !== 'active' && rec.status !== 'evidence_collected' && rec.status !== 'ready_to_submit') {
+      return null;
+    }
+
+    const nextObj = this.getNextMissingObjective(def.id);
+    return {
+      questId: def.id,
+      title: def.title,
+      status: rec.status,
+      completedObjectives: rec.collectedEvidenceIds.length,
+      totalObjectives: def.objectives.length,
+      nextObjectiveLabel:
+        rec.status === 'ready_to_submit'
+          ? 'Quay lại báo cáo NPC để hoàn thành nhiệm vụ'
+          : nextObj?.description ?? def.objectiveShort,
+      nextObjectiveHint:
+        rec.status === 'ready_to_submit'
+          ? 'Tất cả mục tiêu đã hoàn tất! Nhấn Nộp kết quả hoặc quay lại gặp NPC giao nhiệm vụ.'
+          : nextObj?.hint ?? def.narrativeIntro,
+      nextObjectiveType: nextObj?.type,
+      nextObjectiveTargetId: nextObj?.targetId,
+    };
   }
 
   public getUnlockedJournalRecords(): JournalRecordTemplate[] {
@@ -166,15 +238,12 @@ export class QuestEngine {
   }
 
   public getActiveObjectiveText(): string {
-    for (const [id, def] of this.definitions.entries()) {
-      const rec = this.progress.get(id);
-      if (!rec) continue;
-      if (rec.status === 'ready_to_submit') {
-        return `Báo cáo hoàn thành: ${def.title}`;
+    const summary = this.getActiveQuestSummary();
+    if (summary) {
+      if (summary.status === 'ready_to_submit') {
+        return `Báo cáo hoàn thành: ${summary.title}`;
       }
-      if (rec.status === 'active' || rec.status === 'evidence_collected') {
-        return `${def.title} (${rec.collectedEvidenceIds.length}/${def.objectives.length} mục tiêu)`;
-      }
+      return `${summary.title} (${summary.completedObjectives}/${summary.totalObjectives} mục tiêu)`;
     }
 
     const total = this.definitions.size;
@@ -183,6 +252,28 @@ export class QuestEngine {
       return `Hoàn thành trọn vẹn ${done}/${total} nhiệm vụ Hoàng thành Huế!`;
     }
     return `Gặp Cô Lan Hương nhận nhiệm vụ "Bí mật năm lối đi" (${done}/${total} hoàn thành)`;
+  }
+
+  private syncActiveQuestFocus(): void {
+    if (this.activeQuestId) {
+      const current = this.progress.get(this.activeQuestId);
+      if (
+        current &&
+        (current.status === 'active' ||
+          current.status === 'evidence_collected' ||
+          current.status === 'ready_to_submit')
+      ) {
+        return;
+      }
+    }
+
+    this.activeQuestId = null;
+    for (const [id, rec] of this.progress.entries()) {
+      if (rec.status === 'ready_to_submit' || rec.status === 'evidence_collected' || rec.status === 'active') {
+        this.activeQuestId = id;
+        return;
+      }
+    }
   }
 
   private recomputeLockedQuests(): void {
@@ -203,6 +294,7 @@ export class QuestEngine {
       questId,
       progress: this.getProgress(questId),
       objectiveText: this.getActiveObjectiveText(),
+      summary: this.getActiveQuestSummary(),
     });
   }
 }

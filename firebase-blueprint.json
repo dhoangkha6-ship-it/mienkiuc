@@ -1,0 +1,281 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted RBAC registry document granting admin privileges to a verified Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account metadata (PII strictly isolated to owner and admins).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["PLAYER", "ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt", "updatedAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Unified player profile and exploration progress keyed by unique playerId.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "characterGender": { "type": "string", "enum": ["male", "female"] },
+        "avatarConfiguration": { "type": "object" },
+        "status": { "type": "string", "enum": ["active", "disabled"] },
+        "currentChapterId": { "type": "string", "maxLength": 64 },
+        "currentLocation": { "type": "string", "maxLength": 120 },
+        "playerX": { "type": "number" },
+        "playerY": { "type": "number" },
+        "completedQuestsCount": { "type": "number" },
+        "exploredLocationsCount": { "type": "number" },
+        "discoveredHotspotsCount": { "type": "number" },
+        "averageScore": { "type": "number" },
+        "totalPlaySeconds": { "type": "number" },
+        "exploredLocations": { "type": "array" },
+        "discoveredHotspotIds": { "type": "array" },
+        "npcTalkCounts": { "type": "object" },
+        "completedMiniGames": { "type": "array" },
+        "questProgress": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastPlayedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "ownerUid", "displayName", "characterGender", "avatarConfiguration", "status", "createdAt", "lastPlayedAt", "updatedAt"]
+    },
+    "CharacterConfiguration": {
+      "title": "CharacterConfiguration",
+      "description": "Standalone appearance configuration synced with a playerId.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "hairStyle": { "type": "string", "maxLength": 40 },
+        "hairColor": { "type": "string", "maxLength": 40 },
+        "outfit": { "type": "string", "maxLength": 40 },
+        "backpack": { "type": "string", "maxLength": 40 },
+        "accessory": { "type": "string", "maxLength": 40 },
+        "skinTone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "ownerUid", "gender", "hairStyle", "hairColor", "outfit", "backpack", "accessory", "skinTone", "updatedAt"]
+    },
+    "HeritageLocation": {
+      "title": "HeritageLocation",
+      "description": "CMS metadata for Hue heritage locations (never modifies map geometry or collision).",
+      "type": "object",
+      "properties": {
+        "locationId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "zoneCode": { "type": "string", "maxLength": 64 },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "summary": { "type": "string", "maxLength": 1200 },
+        "historicalInfo": { "type": "string", "maxLength": 4000 },
+        "references": { "type": "array" },
+        "discoveryPoints": { "type": "array" },
+        "displayOrder": { "type": "number" },
+        "lockState": { "type": "string", "enum": ["open", "locked"] },
+        "publishState": { "type": "string", "enum": ["draft", "published", "hidden"] },
+        "relatedQuestIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["locationId", "name", "summary", "displayOrder", "lockState", "publishState", "updatedAt"]
+    },
+    "NpcRecord": {
+      "title": "NpcRecord",
+      "description": "CMS configuration for heritage NPCs with validated navigable coordinates.",
+      "type": "object",
+      "properties": {
+        "npcId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "portraitKey": { "type": "string", "maxLength": 80 },
+        "locationId": { "type": "string", "maxLength": 80 },
+        "spawnX": { "type": "number" },
+        "spawnY": { "type": "number" },
+        "greetingTemplate": { "type": "string", "maxLength": 1000 },
+        "assignedQuestIds": { "type": "array" },
+        "active": { "type": "boolean" },
+        "routeName": { "type": "string", "maxLength": 100 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["npcId", "name", "role", "locationId", "spawnX", "spawnY", "active", "updatedAt"]
+    },
+    "QuestRecord": {
+      "title": "QuestRecord",
+      "description": "CMS definition for learning quests synced to QuestEngine.",
+      "type": "object",
+      "properties": {
+        "questId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "locationId": { "type": "string", "maxLength": 80 },
+        "giverNpcId": { "type": "string", "maxLength": 80 },
+        "learningObjective": { "type": "string", "maxLength": 600 },
+        "narrativeIntro": { "type": "string", "maxLength": 1200 },
+        "steps": { "type": "array" },
+        "activityType": { "type": "string", "enum": ["observe_architecture", "find_details", "artifact_discovery", "quiz", "puzzle", "timeline", "photography", "evidence_decode"] },
+        "completionCondition": { "type": "string", "maxLength": 400 },
+        "points": { "type": "number" },
+        "learningFeedback": { "type": "string", "maxLength": 1000 },
+        "publishState": { "type": "string", "enum": ["draft", "published", "hidden"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questId", "title", "locationId", "giverNpcId", "activityType", "points", "publishState", "updatedAt"]
+    },
+    "QuestProgressEntry": {
+      "title": "QuestProgressEntry",
+      "description": "Normalized quest progress record linked by playerId and questId.",
+      "type": "object",
+      "properties": {
+        "progressId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["locked", "available", "active", "evidence_collected", "ready_to_submit", "completed"] },
+        "collectedEvidenceIds": { "type": "array" },
+        "attempts": { "type": "number" },
+        "score": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["progressId", "playerId", "ownerUid", "questId", "status", "collectedEvidenceIds", "updatedAt"]
+    },
+    "QuestionItem": {
+      "title": "QuestionItem",
+      "description": "Educational question bank entry used in heritage assessments and mini-games.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "prompt": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "locationId": { "type": "string", "maxLength": 80 },
+        "cognitiveLevel": { "type": "string", "enum": ["remember", "understand", "apply", "analyze"] },
+        "questionType": { "type": "string", "enum": ["multiple_choice", "true_false", "matching", "ordering", "short_answer"] },
+        "options": { "type": "array" },
+        "correctAnswer": { "type": "string", "maxLength": 400 },
+        "explanation": { "type": "string", "maxLength": 1000 },
+        "points": { "type": "number" },
+        "sourceCitation": { "type": "string", "maxLength": 300 },
+        "shuffleOptions": { "type": "boolean" },
+        "publishState": { "type": "string", "enum": ["draft", "published", "hidden"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionId", "prompt", "locationId", "cognitiveLevel", "questionType", "correctAnswer", "points", "publishState", "updatedAt"]
+    },
+    "LearningResult": {
+      "title": "LearningResult",
+      "description": "Completed educational activity / mini-game score record linked to a playerId.",
+      "type": "object",
+      "properties": {
+        "resultId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "locationId": { "type": "string", "maxLength": 80 },
+        "questId": { "type": "string", "maxLength": 80 },
+        "activityType": { "type": "string", "maxLength": 60 },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "attempts": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["resultId", "playerId", "ownerUid", "displayName", "activityType", "score", "maxScore", "attempts", "durationSeconds", "completedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit and gameplay activity stream entry.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["PLAYER", "ADMIN"] },
+        "playerId": { "type": "string", "maxLength": 80 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetId": { "type": "string", "maxLength": 100 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorRole", "action", "summary", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global platform configuration managed by administrators.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "defaultGraphicsQuality": { "type": "string", "enum": ["high", "optimized"] },
+        "defaultReducedMotion": { "type": "boolean" },
+        "defaultAudioVolume": { "type": "number" },
+        "allowGuestOfflinePlay": { "type": "boolean" },
+        "maintenanceNotice": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "defaultGraphicsQuality", "defaultReducedMotion", "defaultAudioVolume", "allowGuestOfflinePlay", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role registry. Only existing admins or bootstrapped admin can read/write."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account records with PII isolated to owner or admin."
+    },
+    "/playerProfiles/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player profiles and exploration progress linked by unique playerId."
+    },
+    "/characterConfigurations/{playerId}": {
+      "schema": { "$ref": "#/entities/CharacterConfiguration" },
+      "description": "Character appearance configurations linked by playerId."
+    },
+    "/heritageLocations/{locationId}": {
+      "schema": { "$ref": "#/entities/HeritageLocation" },
+      "description": "Heritage location CMS entries."
+    },
+    "/npcs/{npcId}": {
+      "schema": { "$ref": "#/entities/NpcRecord" },
+      "description": "NPC CMS entries with validated coordinates."
+    },
+    "/quests/{questId}": {
+      "schema": { "$ref": "#/entities/QuestRecord" },
+      "description": "Quest CMS definitions synced to gameplay."
+    },
+    "/questProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/QuestProgressEntry" },
+      "description": "Normalized quest progress per playerId and questId."
+    },
+    "/questionBank/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionItem" },
+      "description": "Question bank CMS items."
+    },
+    "/learningResults/{resultId}": {
+      "schema": { "$ref": "#/entities/LearningResult" },
+      "description": "Player learning outcomes and mini-game scores."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Gameplay and admin audit activity log."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Global application settings."
+    }
+  }
+}

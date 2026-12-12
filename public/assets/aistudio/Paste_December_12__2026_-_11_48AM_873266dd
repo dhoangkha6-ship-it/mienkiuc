@@ -1,0 +1,1217 @@
+
+MASTER PROMPT — TOTAL GAME REDESIGN & VISUAL POLISH
+MIỀN KÝ ỨC
+PREMIUM 2D HERITAGE EXPLORATION RPG
+
+Bạn là một studio phát triển game chuyên nghiệp với các vai trò:
+- Senior Game Director.
+- Creative Director.
+- 2D Environment Artist.
+- Character Artist.
+- Typography and Lettering Designer.
+- Level Designer.
+- Technical Artist.
+- Game UI/UX Designer.
+- Senior Game Developer.
+- Quality Assurance Engineer.
+
+Phiên bản hiện tại chưa đạt yêu cầu về chất lượng đồ họa,
+phối cảnh, cấu trúc bản đồ, tỉ lệ kiến trúc, logic di chuyển
+và trải nghiệm nhập vai.
+
+Tôi yêu cầu thực hiện một đợt tái thiết kế tổng thể,
+đồng thời sửa toàn bộ lỗi hiện tại trong một lần thực thi.
+
+Tên dự án duy nhất: MIỀN KÝ ỨC.
+
+Đây là một game độc lập, hoàn toàn không liên quan đến
+Dấu chân di sản hoặc bất kỳ dự án nào trước đây.
+
+==================================================
+01. NGUYÊN TẮC THỰC THI VÀ TIẾT KIỆM CREDITS
+==================================================
+
+Đọc cấu trúc mã nguồn hiện tại một lần.
+
+Xác định các component, scene, asset và system cần sửa.
+
+Thực hiện tất cả yêu cầu trong một đợt chỉnh sửa thống nhất.
+
+Không:
+- Tạo dự án mới.
+- Viết lại toàn bộ source code khi không cần thiết.
+- Thay đổi game engine đang hoạt động.
+- Tạo nhiều bản demo.
+- Tạo nhiều phương án thiết kế để lựa chọn.
+- Viết báo cáo hoặc tài liệu dài dòng.
+- Dừng lại ở việc đề xuất kế hoạch.
+- Yêu cầu xác nhận sau từng chỉnh sửa nhỏ.
+- Tạo thêm tính năng ngoài phạm vi yêu cầu.
+
+Tái sử dụng những tài nguyên và hệ thống đang hoạt động tốt.
+
+Được phép thay thế hoàn toàn các thành phần đồ họa,
+bản đồ và giao diện không đạt yêu cầu.
+
+Bảo toàn:
+- Nội dung học tập.
+- Chức năng gameplay.
+- Logic nhiệm vụ.
+- Dữ liệu người chơi.
+- Hệ thống lưu tiến trình.
+- Các chức năng đã được triển khai ổn định.
+
+Tập trung credits cho chất lượng đồ họa và việc
+sửa chữa logic thực tế.
+
+==================================================
+02. ART DIRECTION — ĐỊNH HƯỚNG ĐỒ HỌA MỚI
+==================================================
+
+Phong cách đồ họa bắt buộc:
+
+PREMIUM HIGH-RESOLUTION HAND-PAINTED
+2D NARRATIVE EXPLORATION RPG.
+
+Kết hợp:
+- Cinematic Environmental Illustration.
+- Vietnamese Heritage Art.
+- Hand-painted Adventure Game.
+- Stylized Realism.
+- Animated Living Painting.
+- Artistic Game UI.
+
+Game phải tạo được hứng thú ngay từ lần đầu nhìn thấy.
+
+Ưu tiên chất lượng đồ họa trước số lượng tính năng.
+
+Yêu cầu:
+- Đồ họa 2D vẽ tay sắc nét.
+- Hình ảnh giàu chi tiết.
+- Màu sắc trong trẻo và hài hòa.
+- Không gian có chiều sâu.
+- Ánh sáng tự nhiên.
+- Kiến trúc mang bản sắc Huế.
+- Nhân vật có tạo hình đẹp.
+- Chuyển động mềm mại.
+- Typography nghệ thuật.
+- Giao diện có nhận diện riêng.
+
+TUYỆT ĐỐI KHÔNG SỬ DỤNG:
+- Pixel Art.
+- Low-poly 3D.
+- Primitive Canvas shapes làm đồ họa cuối cùng.
+- Công trình ghép từ hình chữ nhật.
+- Cây cối ghép từ hình tròn.
+- Tilemap có ô gạch lớn và thô sơ.
+- Kiến trúc dạng mô hình đồ chơi.
+- Sprite có viền cắt ghép lỗi.
+- Giao diện giống slide PowerPoint.
+- Giao diện website doanh nghiệp.
+- Các component mặc định thiếu thẩm mỹ.
+
+==================================================
+03. TRANG CHỦ — HIỂN THỊ NGAY LẬP TỨC
+==================================================
+
+Khi truy cập game, màn hình đầu tiên phải là
+trang chủ MIỀN KÝ ỨC.
+
+Loại bỏ hoàn toàn:
+- Màn hình loading phần trăm.
+- Thanh tiến trình tải.
+- Boot screen hiển thị cho người dùng.
+- Splash screen trung gian.
+- Màn hình chờ trước trang chủ.
+- Logo khởi động riêng.
+
+Giữ logic khởi tạo cần thiết của engine ở chế độ nền.
+
+Ưu tiên tải hình nền, logo và các nút trang chủ.
+
+Các tài nguyên gameplay nặng được tải ngầm hoặc
+tải theo từng khu vực sau khi người chơi bắt đầu.
+
+Không hiển thị số phần trăm tải trước trang chủ.
+
+Nếu cần thời gian chuẩn bị gameplay, sử dụng một
+hiệu ứng chuyển cảnh nghệ thuật ngắn, không hiển thị
+thanh tiến trình hoặc phần trăm.
+
+Trang chủ phải xuất hiện nhanh, không có khoảng
+trắng hoặc màn hình đen kéo dài.
+
+==================================================
+04. BỐ CỤC TRANG CHỦ
+==================================================
+
+Trang chủ chỉ hiển thị:
+
+              MIỀN KÝ ỨC
+
+            Bắt đầu hành trình
+
+                 Hướng dẫn
+
+Căn giữa toàn bộ cụm logo và hai nút theo cả
+chiều ngang và chiều dọc.
+
+Sử dụng bố cục full-screen cinematic 16:9.
+
+Độ phân giải tham chiếu: 1920 x 1080.
+
+Không có:
+- Navigation bar.
+- Footer.
+- Slogan.
+- Tên tiếng Anh.
+- Phụ đề.
+- Form đăng nhập.
+- Form đăng ký.
+- Các nút không được yêu cầu.
+- Card giới thiệu.
+- Nội dung văn bản bổ sung.
+- Thanh cuộn ngang hoặc dọc.
+- Viền trắng xung quanh màn hình.
+
+Hình nền phải phủ kín màn hình và thích ứng
+với nhiều kích thước thiết bị mà không bị méo.
+
+==================================================
+05. THIẾT KẾ LẠI LOGO MIỀN KÝ ỨC
+==================================================
+
+Font chữ hiện tại không đạt yêu cầu.
+
+Loại bỏ kiểu Roman Serif cứng nhắc, chữ in hoa
+thông thường và typography đang bị chìm trong ảnh nền.
+
+Thiết kế logo riêng theo phong cách:
+
+VIETNAMESE POETIC CALLIGRAPHIC LETTERING
++
+ART NOUVEAU TYPOGRAPHY
++
+PREMIUM FANTASY ADVENTURE GAME LOGO.
+
+Đây phải là một Custom Artistic Game Wordmark,
+không chỉ là một font chữ có sẵn được tăng kích thước.
+
+Thiết kế:
+- Nét chữ mềm mại.
+- Đường cong thanh thoát.
+- Nét thanh, nét đậm hài hòa.
+- Các nét lượn có chủ đích.
+- Cảm giác thơ mộng, hoài niệm và khám phá.
+- Phong cách nghệ thuật mang bản sắc Việt Nam.
+- Có thể cách điệu nhẹ nét chữ bằng họa tiết hoa sen,
+  mây cung đình hoặc nét cong mái ngói.
+
+Ưu tiên logo SVG lettering được thiết kế riêng
+hoặc PNG trong suốt độ phân giải cao.
+
+Đảm bảo chính xác tuyệt đối:
+
+MIỀN KÝ ỨC
+
+Không sai dấu tiếng Việt.
+Không mất dấu.
+Không thêm chữ.
+Không biến dạng ký tự.
+
+Logo phải đủ lớn, chiếm khoảng 55–65% chiều rộng
+màn hình khi phù hợp với bố cục.
+
+Không sử dụng font hiện tại để tiếp tục chỉnh sửa sơ sài.
+
+==================================================
+06. TĂNG ĐỘ NỔI BẬT CỦA LOGO
+==================================================
+
+Hiện tại màu chữ bị hòa lẫn với mái ngói và
+chi tiết kiến trúc Ngọ Môn.
+
+Khắc phục bằng hệ thống phân lớp thị giác.
+
+Sử dụng:
+- Màu trắng ngọc trai hoặc trắng ngà sáng.
+- Ánh vàng champagne tinh tế.
+- Viền xanh rêu đậm hoặc nâu trầm mảnh.
+- Đổ bóng mềm nhiều lớp.
+- Ánh sáng viền nhẹ.
+- Gradient tương phản cục bộ phía sau logo.
+
+Tinh chỉnh vùng hình nền ngay sau tên game để
+giảm cạnh tranh thị giác.
+
+Không làm tối toàn bộ hình nền.
+Không đặt logo trong hộp chữ nhật.
+Không sử dụng outline đen quá dày.
+Không sử dụng hiệu ứng chữ 3D nặng.
+Không lạm dụng ánh kim hoặc neon.
+
+Logo phải nổi bật và dễ đọc ngay từ cái nhìn đầu tiên.
+
+Bảo toàn vẻ đẹp của kiến trúc phía sau.
+
+==================================================
+07. THIẾT KẾ HAI NÚT TRANG CHỦ
+==================================================
+
+Chỉ giữ hai nút:
+
+1. Bắt đầu hành trình.
+2. Hướng dẫn.
+
+Loại bỏ thiết kế nút màu nâu đậm, góc cạnh,
+nặng nề và viền vàng cứng nhắc hiện tại.
+
+Thiết kế nút theo phong cách:
+- Artistic Game UI.
+- Elegant Fantasy Adventure.
+- Refined Vietnamese Heritage.
+
+Nút Bắt đầu hành trình:
+- Là nút chính.
+- Hình dáng thanh lịch.
+- Màu xanh ngọc, trắng ngà hoặc vàng champagne.
+- Có chiều sâu nhẹ.
+- Có đường viền nghệ thuật.
+- Hiệu ứng hover tinh tế.
+
+Nút Hướng dẫn:
+- Nhẹ nhàng hơn.
+- Dễ đọc.
+- Có thể thiết kế dạng chữ nghệ thuật kèm
+  họa tiết trang trí nhỏ.
+
+Hai nút căn giữa, ngay bên dưới logo.
+
+Không đặt trong một panel lớn.
+
+Cả hai nút phải hoạt động thực tế.
+
+==================================================
+08. HÌNH NỀN NGỌ MÔN
+==================================================
+
+Sử dụng ảnh Ngọ Môn thực tế tôi đính kèm làm
+tài liệu tham chiếu kiến trúc bắt buộc.
+
+Giữ chính xác:
+- Hình dáng tổng thể Ngọ Môn.
+- Kết cấu lầu Ngũ Phụng.
+- Bố cục đối xứng.
+- Mái ngói vàng và xanh.
+- Các tầng mái.
+- Cột gỗ đỏ son.
+- Nền đài bằng gạch đá.
+- Vị trí các cửa và lối đi.
+- Đặc trưng kiến trúc cung đình Huế.
+
+Bảo toàn hình nền hiện tại nếu đã đạt yêu cầu.
+
+Chỉ thay thế những phần có lỗi hoặc sai kiến trúc.
+
+Không biến Ngọ Môn thành cung điện Trung Quốc,
+Nhật Bản hoặc kiến trúc cổ trang giả tưởng.
+
+Sử dụng đồ họa hand-painted 2D có độ phân giải cao.
+
+Tạo bối cảnh tươi sáng, thơ mộng, có chiều sâu
+và chất lượng nghệ thuật cao.
+
+==================================================
+09. SỬA LỖI CÀNH CÂY GÓC MÀN HÌNH
+==================================================
+
+Kiểm tra toàn bộ layer cành cây, hoa và lá ở
+góc trên bên phải trang chủ.
+
+Cành cây hiện tại có lỗi kết cấu và hiển thị.
+
+Khắc phục:
+- Loại bỏ các viền cắt ghép lộ rõ.
+- Không để xuất hiện hình vuông hoặc viền nền.
+- Không để cành cây bị cắt ngang bất hợp lý.
+- Không để cành cây trôi lơ lửng.
+- Không để cành cây bị méo hoặc giật.
+- Không để các layer chồng lấn sai vị trí.
+
+Cành cây phải nối tự nhiên từ ngoài khung hình.
+
+Cố định gốc cành.
+
+Đặt transform-origin tại vị trí gắn cành.
+
+Chỉ tạo chuyển động nhẹ cho cành nhỏ,
+lá và hoa phù hợp.
+
+Không xoay hoặc dịch chuyển toàn bộ layer khiến
+gốc cành tách khỏi vị trí ban đầu.
+
+Kiểm tra alpha, transparency, clipping và
+ranh giới của asset.
+
+Nếu asset hiện tại không thể sửa tự nhiên,
+loại bỏ khỏi giao diện và thay bằng asset phù hợp.
+
+Không tiếp tục sử dụng hình ảnh lỗi.
+
+==================================================
+10. HÌNH NỀN CHUYỂN ĐỘNG — LIVING PAINTING
+==================================================
+
+Duy trì và nâng cấp hệ thống hình nền sống động.
+
+Tách các thành phần thành layer phù hợp:
+
+- Bầu trời.
+- Mây.
+- Cảnh quan xa.
+- Kiến trúc.
+- Cây cối.
+- Mặt nước nếu có.
+- Chim.
+- Bướm.
+- Hoa và lá.
+- Tiền cảnh.
+- Ánh sáng.
+
+Hiệu ứng:
+- Mây trôi chậm.
+- Chim bay tự nhiên.
+- Lá cây đung đưa.
+- Bướm bay.
+- Cánh hoa rơi nhẹ.
+- Ánh sáng xuyên qua tán lá.
+- Mặt nước gợn sóng nếu phù hợp.
+- Parallax nhiều lớp với biên độ nhỏ.
+
+Chuyển động phải liền mạch và tự nhiên.
+
+Kiến trúc Ngọ Môn phải hoàn toàn ổn định.
+
+Không:
+- Làm công trình rung lắc.
+- Co giãn kiến trúc.
+- Zoom toàn bộ ảnh liên tục.
+- Xoay hình nền.
+- Sử dụng hiệu ứng hạt sáng quá mức.
+- Dùng video thay thế hệ thống hình nền sống.
+
+==================================================
+11. HIỆU ỨNG CHUYỂN CẢNH
+==================================================
+
+Khi nhấn Bắt đầu hành trình:
+
+1. Nút phản hồi ngay lập tức.
+2. Logo và menu mờ dần.
+3. Hình nền chuyển cảnh nhẹ nhàng.
+4. Chuyển đến bước lựa chọn nhân vật hoặc
+   gameplay đã có trong dự án.
+
+Không xuất hiện lại màn hình loading phần trăm.
+
+Không đặt lại dữ liệu người chơi.
+
+Khi nhấn Hướng dẫn:
+
+Mở bảng hướng dẫn ngay trên trang chủ.
+
+Hiển thị cách điều khiển và tương tác thực tế
+của phiên bản game hiện tại.
+
+Thiết kế trực quan, đẹp, có hình minh họa.
+
+Có nút đóng.
+
+Hình nền tiếp tục chuyển động khi bảng hướng dẫn mở.
+
+==================================================
+12. TÁI THIẾT KẾ TOÀN BỘ LEVEL DESIGN
+==================================================
+
+Không tiếp tục giữ cách bố trí bản đồ hiện tại.
+
+Những lỗi cần loại bỏ:
+- Công trình Ngọ Môn đặt giữa sân như mô hình đồ chơi.
+- Mặt đất tạo từ các viên gạch vuông quá lớn.
+- Đường đi không kết nối đúng lối vào.
+- Tường thành và công trình rời rạc.
+- Hồ nước có texture xoáy lặp lại.
+- NPC đứng ngẫu nhiên.
+- Cây và vật thể trang trí thiếu logic.
+- Nhân vật quá nhỏ hoặc sai tỉ lệ.
+- Mini-map không phản ánh không gian thực.
+- Phối cảnh không đồng nhất.
+
+Thay thế phương pháp ghép hình rời rạc bằng:
+
+HAND-PAINTED ENVIRONMENT MAP
++
+MODULAR GAME ASSETS
++
+INVISIBLE COLLISION MAP.
+
+Thiết kế mỗi khu vực như một không gian hoàn chỉnh,
+có bố cục, đường đi, kiến trúc và cảnh quan gắn kết.
+
+Công trình phải là một phần của môi trường game,
+không phải một hình ảnh được đặt lên mặt đất.
+
+==================================================
+13. THỐNG NHẤT HỆ PHỐI CẢNH
+==================================================
+
+Sử dụng duy nhất:
+
+OBLIQUE TOP-DOWN 2D ORTHOGRAPHIC PERSPECTIVE.
+
+Góc nhìn từ trên xuống hơi nghiêng,
+khoảng 45–60 độ theo hệ chiếu được thống nhất.
+
+Tất cả asset phải đồng nhất:
+- Góc nhìn.
+- Hướng chiếu.
+- Tỉ lệ.
+- Chiều sâu.
+- Hướng ánh sáng.
+- Hướng đổ bóng.
+
+Không trộn lẫn isometric, top-down 90 độ,
+front view và side view trong cùng một bản đồ.
+
+Hình ảnh Ngọ Môn chính diện tôi cung cấp chỉ
+được dùng để tham chiếu kiến trúc.
+
+Chuyển thể sang đúng phối cảnh game.
+
+Không xoay hoặc kéo giãn hình ảnh chính diện
+để giả lập sprite top-down.
+
+==================================================
+14. LOGIC KHÔNG GIAN ĐẠI NỘI HUẾ
+==================================================
+
+Thiết kế lại trục tham quan theo trình tự:
+
+Khu vực đón khách
+→ Quảng trường phía trước Ngọ Môn
+→ Lối qua hào Ngoại Kim Thủy
+→ Ngọ Môn
+→ Hồ Thái Dịch và cầu Trung Đạo
+→ Sân Đại Triều Nghi
+→ Điện Thái Hòa
+→ Các khu vực khám phá tiếp theo.
+
+Đối chiếu tài liệu và hình ảnh thực tế.
+
+Ngọ Môn phải nằm trong hệ thống tường thành.
+
+Không đặt Ngọ Môn giữa một sân gạch trống.
+
+Hồ Ngoại Kim Thủy thuộc không gian bên ngoài
+Hoàng thành.
+
+Hồ Thái Dịch và cầu Trung Đạo thuộc không gian
+bên trong sau khi đi qua Ngọ Môn.
+
+Không đặt sai vị trí cầu và hồ.
+
+Không đảo hướng công trình.
+
+Không tạo đường đi xuyên qua tường,
+nền đài, hồ nước hoặc vật thể.
+
+Nếu rút gọn khoảng cách để phù hợp gameplay,
+phải bảo toàn quan hệ không gian chính.
+
+Bản đồ giản lược phải được xác định rõ là
+không gian thích nghi phục vụ giáo dục.
+
+==================================================
+15. PHÂN CHIA CÁC KHU VỰC KHÁM PHÁ
+==================================================
+
+ZONE 01 — KHU VỰC ĐÓN KHÁCH
+
+- Không gian tiếp cận hợp lý.
+- Lối đi rõ ràng.
+- Hướng dẫn viên đứng ở vị trí phù hợp.
+- Có điểm quan sát bản đồ.
+- Kết nối với quảng trường Ngọ Môn.
+
+ZONE 02 — NGỌ MÔN
+
+- Lầu Ngũ Phụng đúng đặc trưng.
+- Tường thành nối liền hai bên.
+- Nền đài, mái ngói, các cửa đúng tỉ lệ.
+- Điểm quan sát kiến trúc.
+- Lối đi qua cổng phù hợp.
+- Các hoạt động khám phá.
+
+ZONE 03 — HỒ THÁI DỊCH VÀ CẦU TRUNG ĐẠO
+
+- Hai bên là mặt nước.
+- Cầu có chiều rộng hợp lý.
+- Lan can.
+- Nghi môn.
+- Hoa sen và cảnh quan phù hợp.
+- Cầu kết nối chính xác với tuyến đi bộ.
+
+ZONE 04 — SÂN ĐẠI TRIỀU NGHI
+
+- Không gian sân chầu.
+- Các cao độ sân.
+- Bậc thềm.
+- Phẩm sơn.
+- Tuyến dẫn đến điện Thái Hòa.
+- Vùng quan sát và nhiệm vụ.
+
+ZONE 05 — ĐIỆN THÁI HÒA
+
+- Công trình có kích thước phù hợp.
+- Mái ngói vàng.
+- Hệ thống cột.
+- Cửa.
+- Thềm.
+- Cầu thang.
+- Không gian quan sát bên ngoài.
+- Nội thất riêng nếu chức năng hiện tại hỗ trợ.
+
+Không nhồi toàn bộ di tích vào một màn hình.
+
+Cho phép camera di chuyển theo nhân vật.
+
+Sử dụng scrolling giữa các khu vực liền kề
+hoặc scene transition khi cần.
+
+==================================================
+16. HỆ THỐNG LAYER BẢN ĐỒ
+==================================================
+
+Tách bản đồ thành các layer:
+
+01. Terrain.
+02. Ground details.
+03. Walkable paths.
+04. Water.
+05. Architecture foundations.
+06. Buildings.
+07. Vegetation.
+08. Decorations.
+09. Interactive objects.
+10. NPC and player.
+11. Foreground occlusion.
+12. Lighting and shadows.
+13. Ambient effects.
+
+Tạo các layer kỹ thuật độc lập:
+- Collision map.
+- Walkable map.
+- Navigation map.
+- Trigger zones.
+- Spawn points.
+- Scene connections.
+
+Có thể sử dụng tilemap cho hệ thống kỹ thuật.
+
+Không để người chơi nhìn thấy lưới ô gạch
+vuông thô sơ của tilemap.
+
+Đồ họa mặt đất phải tự nhiên và có sự biến thiên.
+
+Mặt nước phải liền mạch, không lặp họa tiết xoáy
+trên từng ô vuông.
+
+==================================================
+17. TỈ LỆ KIẾN TRÚC VÀ NHÂN VẬT
+==================================================
+
+Thiết lập hệ quy chiếu kích thước thống nhất.
+
+Dùng chiều cao nhân vật trưởng thành
+khoảng 1,65–1,75 m làm mốc thiết kế.
+
+Tính toán tương quan giữa:
+- Nhân vật học sinh.
+- NPC.
+- Cửa.
+- Cột.
+- Tường thành.
+- Mái ngói.
+- Cây cối.
+- Bậc thềm.
+- Lan can.
+- Chiều rộng đường đi.
+- Kích thước sân.
+
+Không để công trình giống mô hình thu nhỏ.
+
+Không để cây, cửa, NPC và người chơi
+có kích thước thiếu nhất quán.
+
+Không thu nhỏ toàn bộ bản đồ chỉ để hiển thị
+hết công trình trên một màn hình.
+
+Khi nhân vật đến gần công trình lớn,
+camera có thể chỉ hiển thị một phần công trình.
+
+==================================================
+18. THIẾT KẾ NHÂN VẬT VÀ ANIMATION
+==================================================
+
+Nhân vật theo phong cách:
+
+Premium Hand-painted 2D Stylized Character.
+
+Yêu cầu:
+- Hình ảnh sắc nét.
+- Gương mặt có biểu cảm.
+- Tạo hình phù hợp học sinh THCS.
+- Tỉ lệ cơ thể hài hòa.
+- Trang phục đẹp.
+- Phong cách đồng nhất với môi trường.
+
+Animation:
+- Idle.
+- Walk north.
+- Walk south.
+- Walk east.
+- Walk west.
+- Run.
+- Interact.
+- Examine.
+- Take photograph.
+
+Có thể triển khai thêm hướng chéo nếu
+đã có đủ sprite phù hợp.
+
+Không dùng một hình nhân vật đứng yên
+rồi trượt trên mặt đất.
+
+Không sử dụng animation kéo giãn cơ thể.
+
+Nhân vật phải quay đúng hướng di chuyển.
+
+Khi dừng lại phải chuyển về trạng thái idle.
+
+==================================================
+19. CAMERA VÀ ĐIỀU KHIỂN
+==================================================
+
+Camera:
+- Bám theo nhân vật.
+- Chuyển động mượt.
+- Dead zone phù hợp.
+- Giới hạn trong ranh giới bản đồ.
+- Không rung lắc.
+- Không zoom quá xa.
+- Giữ nhân vật đủ lớn để quan sát.
+
+Điều khiển:
+- WASD hoặc phím mũi tên.
+- Shift: chạy.
+- E: tương tác.
+- M: bản đồ.
+- J: sổ tay.
+- C: chụp ảnh nếu chức năng đã tồn tại.
+- Esc: tạm dừng.
+
+Camera có thể điều chỉnh khi quan sát
+kiến trúc hoặc hiện vật.
+
+Không làm thay đổi tỉ lệ nhân vật
+một cách tùy tiện giữa các khu vực.
+
+==================================================
+20. COLLISION VÀ LOGIC DI CHUYỂN
+==================================================
+
+Xây dựng lại toàn bộ collision và navigation
+của các bản đồ được tái thiết kế.
+
+Nhân vật chỉ được di chuyển trên:
+- Sân.
+- Đường đi.
+- Cầu.
+- Lối qua cổng.
+- Hành lang.
+- Các khu vực được phép tham quan.
+
+Không được đi xuyên:
+- Tường thành.
+- Nền đài.
+- Công trình.
+- Hồ nước.
+- Lan can.
+- Thân cây.
+- Cửa đóng.
+- NPC.
+- Hiện vật.
+
+Sử dụng hitbox tại vị trí chân nhân vật.
+
+Áp dụng Y-depth sorting.
+
+Khi nhân vật đi phía sau công trình hoặc cây,
+phải bị che khuất phù hợp.
+
+Khi đi phía trước phải hiển thị đúng lớp.
+
+Kết nối lối đi, collision, trigger và doorways
+theo đúng hình ảnh bản đồ.
+
+Không chặn toàn bộ cổng vì sử dụng hitbox
+hình chữ nhật bao quanh công trình.
+
+Phải có vùng mở cho các lối đi hợp lệ.
+
+Áp dụng cơ chế kiểm tra đường liên thông
+từ spawn point đến từng địa điểm khám phá.
+
+Trước khi hoàn thành, xác minh người chơi
+có thể đi tới từng mục tiêu mà không bị mắc kẹt.
+
+Debug mode chỉ xuất hiện khi được kích hoạt.
+
+==================================================
+21. CẢNH QUAN VÀ HIỆU ỨNG GAMEPLAY
+==================================================
+
+Tạo cảnh quan mang bản sắc Huế:
+- Cây xanh nhiều tầng.
+- Hoa đại.
+- Hoa sen.
+- Cây cảnh.
+- Sân gạch đá.
+- Mái ngói.
+- Bóng cây.
+- Bậc thềm.
+- Bờ hồ tự nhiên.
+
+Không bố trí cây, đèn và vật thể theo
+kiểu đối xứng máy móc để lấp khoảng trống.
+
+Tạo môi trường đẹp, có nhịp điệu và có chủ đích.
+
+Hiệu ứng:
+- Lá cây chuyển động.
+- Chim và bướm.
+- Mặt nước gợn sóng.
+- Bóng đổ mềm.
+- Ánh nắng nhẹ.
+- Phản chiếu nếu phù hợp.
+- Các chi tiết môi trường chuyển động tự nhiên.
+
+Không để hiệu ứng che khuất nhân vật.
+
+Không ảnh hưởng đến collision.
+
+==================================================
+22. NPC VÀ TƯƠNG TÁC
+==================================================
+
+Mỗi NPC phải có:
+- Vai trò.
+- Vị trí hợp lý.
+- Animation.
+- Vùng tương tác.
+- Điều kiện hội thoại.
+- Trạng thái nhiệm vụ.
+
+Hướng dẫn viên đứng ở khu vực đón khách
+hoặc điểm tham quan.
+
+Nhân viên bảo tồn đứng tại khu vực công trình
+hoặc không gian nghiên cứu.
+
+NPC khách tham quan di chuyển theo tuyến
+đường hợp lệ nếu có animation và logic phù hợp.
+
+Không đặt NPC ngẫu nhiên trên sân.
+
+Không hiển thị bảng tên màu nâu cứng nhắc
+vĩnh viễn trên đầu nhân vật.
+
+Tên NPC và biểu tượng nhiệm vụ chỉ hiện khi cần.
+
+Khi đến gần NPC, hiển thị gợi ý tương tác.
+
+==================================================
+23. THIẾT KẾ LẠI HUD VÀ UI TOÀN GAME
+==================================================
+
+Loại bỏ toàn bộ giao diện cũ với:
+- Khung nâu đậm.
+- Viền vàng dày.
+- Font serif cứng nhắc.
+- Các nút hình chữ nhật nặng nề.
+- Thanh hướng dẫn dài che màn hình.
+- Bảng thông tin xuất hiện liên tục.
+
+Thay bằng:
+
+PREMIUM MINIMAL ARTISTIC GAME UI.
+
+Bảng màu:
+- Trắng ngà: #FFF4DE.
+- Vàng champagne: #E4C18C.
+- Vàng cổ: #B59057.
+- Xanh ngọc: #315B4D.
+- Xanh rêu: #677E63.
+- Tím Huế: #8C829E.
+
+Typography:
+- Tiêu đề: artistic display lettering.
+- Nội dung: font thanh lịch, dễ đọc.
+- Nút: font humanist hỗ trợ đầy đủ tiếng Việt.
+
+HUD chỉ gồm:
+- Tên khu vực.
+- Mục tiêu hiện tại ngắn gọn.
+- Biểu tượng sổ tay.
+- Biểu tượng bản đồ.
+- Biểu tượng tạm dừng.
+- Gợi ý tương tác theo ngữ cảnh.
+
+Ưu tiên 85–90% màn hình cho thế giới game.
+
+Không để UI che khuất công trình.
+
+Không hiển thị hướng dẫn bàn phím dài
+một cách vĩnh viễn dưới màn hình.
+
+==================================================
+24. THIẾT KẾ LẠI MINI-MAP
+==================================================
+
+Không sử dụng mini-map tượng trưng bằng
+các hình chữ nhật và dấu chấm rời rạc.
+
+Mini-map phải được tạo từ dữ liệu bản đồ thật.
+
+Thể hiện đúng:
+- Tường thành.
+- Công trình.
+- Đường đi.
+- Hồ nước.
+- Cầu.
+- Cổng.
+- Vị trí NPC.
+- Vị trí người chơi.
+- Hướng di chuyển.
+- Điểm nhiệm vụ.
+- Điểm chuyển khu vực.
+
+Cập nhật theo thời gian thực.
+
+Có thể thu gọn khi không sử dụng.
+
+Nhấn M để mở bản đồ lớn.
+
+Không để mini-map hiển thị công trình ở vị trí
+khác với thế giới game.
+
+==================================================
+25. HỘI THOẠI VÀ SỔ TAY
+==================================================
+
+Thiết kế hội thoại theo phong cách
+Premium Narrative Adventure RPG.
+
+Khi tương tác với NPC:
+- Nhân vật dừng di chuyển.
+- Xuất hiện chân dung NPC.
+- Hiển thị tên người nói.
+- Lời thoại chia thành đoạn ngắn.
+- Có nút tiếp tục hoặc lựa chọn hội thoại.
+- Có nút đóng khi phù hợp.
+
+Bố cục hội thoại nằm ở phần dưới màn hình.
+
+Không che toàn bộ bối cảnh.
+
+Thiết kế sổ tay như nhật ký khám phá
+có minh họa nghệ thuật.
+
+Nội dung:
+- Địa điểm đã khám phá.
+- Thông tin thu thập.
+- Hình ảnh.
+- Hiện vật.
+- Nhiệm vụ.
+- Kết quả học tập.
+
+Bảo toàn dữ liệu hiện có.
+
+Không chuyển sổ tay thành hệ thống hộ chiếu.
+
+==================================================
+26. LOGIC THAM QUAN VÀ HỌC TẬP
+==================================================
+
+Trình tự trải nghiệm:
+
+Đến địa điểm
+→ Quan sát không gian
+→ Gặp NPC
+→ Tìm hiểu công trình
+→ Nhận nhiệm vụ
+→ Khám phá
+→ Thu thập chứng cứ
+→ Thực hiện hoạt động học tập
+→ Nhận phản hồi
+→ Ghi nhận trong sổ tay
+→ Tiếp tục hành trình.
+
+Không hiển thị hàng loạt câu hỏi khi người chơi
+chưa đến đúng địa điểm.
+
+Không ép đọc toàn bộ thông tin lịch sử
+ngay khi vừa xuất hiện.
+
+Tại Ngọ Môn:
+- Quan sát kiến trúc.
+- Tìm hiểu các lối đi.
+- Khám phá đặc điểm lầu Ngũ Phụng.
+
+Tại cầu Trung Đạo:
+- Quan sát cảnh quan.
+- Tìm hiểu trục không gian cung đình.
+
+Tại sân Đại Triều Nghi:
+- Quan sát phẩm sơn.
+- Tìm hiểu hoạt động triều nghi.
+
+Tại điện Thái Hòa:
+- Khám phá chức năng công trình.
+- Quan sát kiến trúc.
+- Tìm hiểu lịch sử.
+
+Ưu tiên các hoạt động tương tác:
+- Hidden Object.
+- Photo Hunt.
+- Historical Investigation.
+- Architecture Puzzle.
+- Artifact Inspection.
+- Pattern Restoration.
+
+Không biến toàn bộ hoạt động học tập thành
+những bảng câu hỏi trắc nghiệm đơn giản.
+
+Bảo toàn các nhiệm vụ đã được xây dựng.
+
+Xác minh nội dung lịch sử trước khi bổ sung.
+
+==================================================
+27. QUẢN LÝ TÀI NGUYÊN ĐỒ HỌA
+==================================================
+
+Kiểm tra các asset hiện có.
+
+Chỉ tái sử dụng nếu đáp ứng:
+- Độ phân giải.
+- Phối cảnh.
+- Tỉ lệ.
+- Kiến trúc.
+- Phong cách.
+- Tính đồng nhất.
+
+Thay thế những asset sai phối cảnh,
+sai kiến trúc hoặc thiếu thẩm mỹ.
+
+Không kéo giãn hay xoay các sprite không phù hợp
+để cố gắng tận dụng.
+
+Không âm thầm thay thế tài nguyên đồ họa
+cao cấp bằng primitive shapes.
+
+Nếu có khả năng tạo ảnh, hãy tạo đúng
+những asset cần thiết.
+
+Nếu không thể tạo ảnh:
+- Liệt kê ngắn gọn những asset còn thiếu.
+- Chuẩn bị cấu trúc import.
+- Sử dụng tài nguyên đạt yêu cầu đã có.
+- Không tự nhận đồ họa đã hoàn chỉnh
+  nếu còn placeholder.
+
+Không tạo nhiều biến thể asset dư thừa.
+
+==================================================
+28. TỐI ƯU HIỆU SUẤT
+==================================================
+
+Giữ nguyên game engine hiện tại.
+
+Tối ưu:
+- Asset loading.
+- Lazy loading theo khu vực.
+- Texture atlas.
+- WebP và PNG.
+- Render layers.
+- Collision.
+- Camera.
+- Animation.
+- Quản lý bộ nhớ.
+- Scene transitions.
+
+Không tải toàn bộ tài nguyên 10 địa điểm
+ngay khi người chơi mở trang chủ.
+
+Trang chủ xuất hiện ngay.
+
+Gameplay tải theo khu vực.
+
+Giữ chất lượng hình ảnh cao nhưng bảo đảm
+chơi được trên laptop học sinh.
+
+Hỗ trợ giảm chuyển động theo thiết lập thiết bị.
+
+==================================================
+29. THỨ TỰ THỰC THI NỘI BỘ
+==================================================
+
+Thực hiện trong cùng một lần chạy,
+không yêu cầu xác nhận giữa các bước.
+
+BƯỚC 1:
+Sửa trang chủ, loại bỏ loading phần trăm.
+
+BƯỚC 2:
+Thiết kế lại logo, typography và hai nút.
+
+BƯỚC 3:
+Sửa layer cành cây và hình nền chuyển động.
+
+BƯỚC 4:
+Thống nhất Art Direction, phối cảnh và tỉ lệ.
+
+BƯỚC 5:
+Tái thiết kế hệ thống bản đồ Đại Nội Huế.
+
+BƯỚC 6:
+Sửa collision, đường đi, camera và NPC.
+
+BƯỚC 7:
+Nâng cấp HUD, mini-map, hội thoại và sổ tay.
+
+BƯỚC 8:
+Đồng bộ nhiệm vụ học tập với bản đồ mới.
+
+BƯỚC 9:
+Chạy preview và kiểm thử toàn bộ tuyến
+khám phá đã được sửa.
+
+BƯỚC 10:
+Sửa lỗi phát hiện được và hoàn thành.
+
+Không mở rộng thêm nhiều di tích mới
+khi chương Đại Nội chưa đạt chất lượng.
+
+Áp dụng hệ thống thiết kế chung cho những
+khu vực hiện có để tránh lặp lại lỗi.
+
+==================================================
+30. KIỂM THỬ VÀ NGHIỆM THU
+==================================================
+
+Kiểm thử trực tiếp ứng dụng sau khi chỉnh sửa.
+
+TRANG CHỦ:
+- Xuất hiện ngay khi truy cập.
+- Không có loading phần trăm.
+- Không có viền trắng.
+- Không có lỗi cành cây.
+- Logo MIỀN KÝ ỨC đúng chính tả.
+- Logo nghệ thuật, nổi bật.
+- Logo và hai nút căn giữa.
+- Hình nền chuyển động tự nhiên.
+- Hai nút hoạt động.
+
+GAMEPLAY:
+- Nhân vật di chuyển chính xác.
+- Animation đúng hướng.
+- Camera bám theo nhân vật.
+- Không có lỗi phối cảnh.
+- Không có công trình dạng mô hình thu nhỏ.
+- Không có ô gạch lặp thô sơ.
+- Không đi xuyên tường.
+- Không đi trên mặt nước.
+- Không bị mắc kẹt.
+- Không có lỗi che khuất.
+
+TUYẾN KHÁM PHÁ:
+- Đón khách.
+- Tiếp cận Ngọ Môn.
+- Tương tác NPC.
+- Đi qua lối hợp lệ.
+- Đến hồ Thái Dịch.
+- Qua cầu Trung Đạo.
+- Đến sân Đại Triều Nghi.
+- Đến điện Thái Hòa.
+- Hoàn thành nhiệm vụ.
+
+GIAO DIỆN:
+- HUD đẹp và tối giản.
+- Mini-map đúng bản đồ.
+- Hội thoại hoạt động.
+- Sổ tay hoạt động.
+- Tiếng Việt hiển thị đúng.
+- Không mất dữ liệu đã lưu.
+
+KỸ THUẬT:
+- Không có lỗi nghiêm trọng trong console.
+- Không có asset bị hỏng.
+- Không có đường dẫn hình ảnh không tồn tại.
+- Không có màn hình trắng.
+- Không phát sinh lỗi chuyển cảnh.
+- Build thành công.
+
+Trực tiếp sửa những lỗi phát hiện được.
+
+Không tự tuyên bố hoàn thành chức năng
+khi chưa kiểm thử.
+
+Chỉ cung cấp báo cáo kết quả ngắn gọn,
+nêu rõ phần đã sửa và phần còn thiếu nếu có.
+
+==================================================
+FINAL EXPECTATION
+==================================================
+
+Tạo ra một phiên bản MIỀN KÝ ỨC hoàn chỉnh hơn
+về đồ họa, gameplay và logic không gian.
+
+Trang chủ phải đẹp như một bức tranh nghệ thuật
+chuyển động, với logo riêng nổi bật và chỉ có
+hai nút chức năng.
+
+Thế giới game phải có:
+- Kiến trúc Huế đúng đặc trưng.
+- Phối cảnh đồng nhất.
+- Tỉ lệ nhân vật hợp lý.
+- Cảnh quan sắc nét.
+- Không gian khám phá liền mạch.
+- Đường di chuyển đúng logic.
+- Hệ thống tương tác thực tế.
+- Nhiệm vụ học tập có ý nghĩa.
+- UI nghệ thuật và hiện đại.
+
+Không phải một sa bàn ghép hình.
+Không phải một slide tương tác.
+Không phải một website giả lập game.
+
+GRAPHICS FIRST.
+ARTISTIC TYPOGRAPHY.
+LIVING BACKGROUND.
+CONSISTENT PERSPECTIVE.
+AUTHENTIC ARCHITECTURE.
+LOGICAL LEVEL DESIGN.
+REAL RPG GAMEPLAY.
+CREDIT-EFFICIENT EXECUTION.
+
+EXECUTE ALL REQUIREMENTS NOW IN ONE UNIFIED UPDATE.

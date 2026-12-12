@@ -1,4 +1,5 @@
 import type { AuthenticityLevel, HeritageCitation, QuestStatus } from '../content/types';
+import { personalizeDialogueLine } from './CharacterCustomization';
 
 export interface DialogueCondition {
   questId?: string;
@@ -47,6 +48,7 @@ export interface DialogueRuntimeContext {
   getTalkCount: (npcId: string) => number;
   hasDiscoveredHotspot: (hotspotId: string) => boolean;
   getMissingEvidenceHint: (questId: string) => string;
+  getPlayerName?: () => string;
   executeAction: (action: DialogueAction) => void;
 }
 
@@ -105,9 +107,13 @@ export class DialogueEngine {
       ctx.executeAction(node.onEnterAction);
     }
 
-    const resolvedLines = node.lines.map((line) =>
-      line.replace(/\{HINT:([a-zA-Z0-9_]+)\}/g, (_match, qId: string) => ctx.getMissingEvidenceHint(qId))
-    );
+    const playerName = ctx.getPlayerName?.()?.trim() ?? '';
+    const resolvedLines = node.lines.map((line) => {
+      const withHints = line.replace(/\{HINT:([a-zA-Z0-9_]+)\}/g, (_match, qId: string) =>
+        ctx.getMissingEvidenceHint(qId)
+      );
+      return playerName ? personalizeDialogueLine(withHints, playerName) : withHints;
+    });
 
     const visibleChoices = node.choices?.filter((ch) => this.evaluateCondition(ch.condition, npcId, ctx));
 

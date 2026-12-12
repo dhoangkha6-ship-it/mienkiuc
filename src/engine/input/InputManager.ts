@@ -11,36 +11,78 @@ export class InputManager {
   private keys: Record<string, Phaser.Input.Keyboard.Key> = {};
   private locked = false;
 
-  // Đầu vào từ cần điều hướng cảm ứng ảo (Touch Joystick)
+  // Đầu vào từ cần điều hướng ảo MOBA 360 độ (hỗ trợ cả chuột & cảm ứng đồng thời với bàn phím)
   private touchVector = { x: 0, y: 0, isRunning: false };
-  private virtualTriggers = { interact: false, photograph: false, celebrate: false };
+  private virtualTriggers = { interact: false, photograph: false, celebrate: false, observe: false, quest: false };
+  private cleanupBlurListeners: (() => void) | null = null;
 
   constructor(scene: Phaser.Scene) {
     const kb = scene.input.keyboard;
-    if (!kb) return;
+    if (kb) {
+      this.cursors = kb.createCursorKeys();
+      this.keys = {
+        W: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
+        A: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
+        S: kb.addKey(Phaser.Input.Keyboard.KeyCodes.S),
+        D: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
+        SHIFT: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
+        E: kb.addKey(Phaser.Input.Keyboard.KeyCodes.E),
+        O: kb.addKey(Phaser.Input.Keyboard.KeyCodes.O),
+        Q: kb.addKey(Phaser.Input.Keyboard.KeyCodes.Q),
+        SPACE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
+        M: kb.addKey(Phaser.Input.Keyboard.KeyCodes.M),
+        J: kb.addKey(Phaser.Input.Keyboard.KeyCodes.J),
+        C: kb.addKey(Phaser.Input.Keyboard.KeyCodes.C),
+        F: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
+        ESC: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ESC),
+        F9: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F9),
+        ONE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ONE),
+        TWO: kb.addKey(Phaser.Input.Keyboard.KeyCodes.TWO),
+        THREE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.THREE),
+      };
+    }
 
-    this.cursors = kb.createCursorKeys();
-    this.keys = {
-      W: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-      A: kb.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-      S: kb.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-      D: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
-      SHIFT: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT),
-      E: kb.addKey(Phaser.Input.Keyboard.KeyCodes.E),
-      M: kb.addKey(Phaser.Input.Keyboard.KeyCodes.M),
-      J: kb.addKey(Phaser.Input.Keyboard.KeyCodes.J),
-      C: kb.addKey(Phaser.Input.Keyboard.KeyCodes.C),
-      F: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F),
-      ESC: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ESC),
-      F9: kb.addKey(Phaser.Input.Keyboard.KeyCodes.F9),
-      ONE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.ONE),
-      TWO: kb.addKey(Phaser.Input.Keyboard.KeyCodes.TWO),
-      THREE: kb.addKey(Phaser.Input.Keyboard.KeyCodes.THREE),
-    };
+    if (typeof window !== 'undefined') {
+      const clearAll = () => this.clearAllHeldInputs();
+      const onVis = () => {
+        if (document.hidden) this.clearAllHeldInputs();
+      };
+      window.addEventListener('blur', clearAll);
+      document.addEventListener('visibilitychange', onVis);
+      this.cleanupBlurListeners = () => {
+        window.removeEventListener('blur', clearAll);
+        document.removeEventListener('visibilitychange', onVis);
+      };
+      scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+        this.cleanupBlurListeners?.();
+        this.cleanupBlurListeners = null;
+      });
+    }
+  }
+
+  public clearAllHeldInputs(): void {
+    this.touchVector.x = 0;
+    this.touchVector.y = 0;
+    this.touchVector.isRunning = false;
+    for (const key of Object.values(this.keys)) {
+      key.reset();
+    }
+    if (this.cursors) {
+      this.cursors.up.reset();
+      this.cursors.down.reset();
+      this.cursors.left.reset();
+      this.cursors.right.reset();
+      this.cursors.shift.reset();
+    }
   }
 
   setLocked(locked: boolean): void {
     this.locked = locked;
+    if (locked) {
+      this.touchVector.x = 0;
+      this.touchVector.y = 0;
+      this.touchVector.isRunning = false;
+    }
   }
 
   setTouchVector(x: number, y: number, isRunning = false): void {
@@ -49,7 +91,7 @@ export class InputManager {
     this.touchVector.isRunning = isRunning;
   }
 
-  triggerVirtualAction(action: 'interact' | 'photograph' | 'celebrate'): void {
+  triggerVirtualAction(action: 'interact' | 'photograph' | 'celebrate' | 'observe' | 'quest'): void {
     this.virtualTriggers[action] = true;
   }
 
@@ -68,8 +110,9 @@ export class InputManager {
       if (this.cursors.down.isDown || this.keys.S?.isDown) vy += 1;
     }
 
-    // Kết hợp đầu vào Touch Joystick nếu bàn phím không nhấn
-    if (vx === 0 && vy === 0 && (Math.abs(this.touchVector.x) > 0.08 || Math.abs(this.touchVector.y) > 0.08)) {
+    // Kết hợp đầu vào MOBA Joystick nếu bàn phím không nhấn
+    const hasKeyboard = vx !== 0 || vy !== 0;
+    if (!hasKeyboard && (Math.abs(this.touchVector.x) > 0.06 || Math.abs(this.touchVector.y) > 0.06)) {
       vx = this.touchVector.x;
       vy = this.touchVector.y;
     }
@@ -82,7 +125,7 @@ export class InputManager {
     }
 
     const isRunning = Boolean(
-      this.keys.SHIFT?.isDown || this.cursors?.shift?.isDown || this.touchVector.isRunning || len > 0.92 && this.touchVector.isRunning
+      this.keys.SHIFT?.isDown || this.cursors?.shift?.isDown || (!hasKeyboard && this.touchVector.isRunning)
     );
 
     return { x: vx, y: vy, isRunning };
@@ -94,6 +137,26 @@ export class InputManager {
       return true;
     }
     return Boolean(this.keys.E && Phaser.Input.Keyboard.JustDown(this.keys.E));
+  }
+
+  justPressedObserve(): boolean {
+    if (this.virtualTriggers.observe) {
+      this.virtualTriggers.observe = false;
+      return true;
+    }
+    return Boolean(this.keys.O && Phaser.Input.Keyboard.JustDown(this.keys.O));
+  }
+
+  justPressedQuest(): boolean {
+    if (this.virtualTriggers.quest) {
+      this.virtualTriggers.quest = false;
+      return true;
+    }
+    return Boolean(this.keys.Q && Phaser.Input.Keyboard.JustDown(this.keys.Q));
+  }
+
+  justPressedRecenter(): boolean {
+    return Boolean(this.keys.SPACE && Phaser.Input.Keyboard.JustDown(this.keys.SPACE));
   }
 
   justPressedPhotograph(): boolean {
