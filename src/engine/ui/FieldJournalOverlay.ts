@@ -13,6 +13,7 @@ const QUEST_TO_MINIGAME: Record<string, { id: string; label: string }> = {
   q04_dau_vet_thoi_gian: { id: 'mg_historical_timeline', label: 'Mở Mini-game: Dòng thời gian Lịch sử' },
   q05_bao_ve_hoang_cung: { id: 'mg_architecture_reconstruction', label: 'Mở Mini-game: Phục dựng Ngọ Môn' },
   q06_goc_nhin_nha_nghien_cuu: { id: 'mg_photo_hunt', label: 'Mở Mini-game: Săn ảnh Kiến trúc' },
+  q_ch02_03_bo_cuc_hieu_lang: { id: 'mg_axial_symmetry', label: 'Mở Mini-game: Kiến tạo Trục Thần Đạo' },
 };
 
 const STATUS_DISPLAY: Record<QuestStatus, { label: string; color: string }> = {

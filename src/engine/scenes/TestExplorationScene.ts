@@ -6,11 +6,7 @@ import {
   type CharacterId,
   type UserSettings,
 } from '../../config/qualityPresets';
-import {
-  CH01_HOTSPOTS,
-  CH01_METADATA,
-  CH01_NPCS,
-} from '../../content/ch01Data';
+import { getChapterBundle, type ChapterRuntimeBundle } from '../../content/chapters/chapterRegistry';
 import type { AuthenticityLevel } from '../../content/types';
 import {
   dialogueEngine,
@@ -41,6 +37,7 @@ import { QuestMiniGameOverlay, type MiniGameId } from '../ui/QuestMiniGameOverla
 
 interface ExplorationInitData {
   characterId?: CharacterId;
+  chapterId?: string;
   mapId?: string;
   spawnName?: string;
   resumeData?: SaveSlotData;
@@ -58,6 +55,8 @@ interface ActiveDialogueSession {
 
 export class TestExplorationScene extends Phaser.Scene {
   private characterId: CharacterId = 'minh_khoi';
+  private currentChapterId = 'ch01_hoang_thanh';
+  private chapterBundle!: ChapterRuntimeBundle;
   private currentMapId = 'ch01_imperial_courtyard';
   private spawnName = 'spawn_arrival';
   private settings!: UserSettings;
@@ -92,8 +91,10 @@ export class TestExplorationScene extends Phaser.Scene {
 
   init(data: ExplorationInitData): void {
     this.characterId = data.characterId ?? data.resumeData?.characterId ?? 'minh_khoi';
-    this.currentMapId = data.mapId ?? data.resumeData?.mapId ?? 'ch01_imperial_courtyard';
-    this.spawnName = data.spawnName ?? 'spawn_arrival';
+    this.currentChapterId = data.chapterId ?? data.resumeData?.chapterId ?? 'ch01_hoang_thanh';
+    this.chapterBundle = getChapterBundle(this.currentChapterId);
+    this.currentMapId = data.mapId ?? data.resumeData?.mapId ?? this.chapterBundle.descriptor.defaultMapId;
+    this.spawnName = data.spawnName ?? this.chapterBundle.descriptor.defaultSpawnName;
 
     if (data.resumeData) {
       this.discoveredHotspots = new Set(data.resumeData.discoveredHotspotIds ?? []);
@@ -186,6 +187,9 @@ export class TestExplorationScene extends Phaser.Scene {
     (window as unknown as Record<string, unknown>).__LAUNCH_MINIGAME__ = (id: string) => {
       this.launchPhaserMiniGame(id);
     };
+    (window as unknown as Record<string, unknown>).__OPEN_WORLD_MAP__ = () => {
+      this.openWorldMap();
+    };
 
     void this.saveProgress();
     this.exposeTestState();
@@ -228,6 +232,10 @@ export class TestExplorationScene extends Phaser.Scene {
       this.launchPhaserMiniGame('mg_historical_timeline');
       return;
     }
+    if ((miniGameId as string) === 'axial_symmetry') {
+      this.launchPhaserMiniGame('mg_axial_symmetry');
+      return;
+    }
 
     this.inputManager.setLocked(true);
     gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
@@ -259,6 +267,7 @@ export class TestExplorationScene extends Phaser.Scene {
       mg_photo_hunt: SCENE_KEYS.MG_PHOTO_HUNT,
       mg_artifact_investigation: SCENE_KEYS.MG_ARTIFACT_INVESTIGATION,
       mg_architecture_reconstruction: SCENE_KEYS.MG_ARCHITECTURE_RECONSTRUCTION,
+      mg_axial_symmetry: SCENE_KEYS.MG_AXIAL_SYMMETRY,
     };
     const targetScene = sceneMap[miniGameId];
     if (!targetScene) return;
@@ -367,7 +376,7 @@ export class TestExplorationScene extends Phaser.Scene {
 
   private placeNPCsHotspotsAndDoorways(): void {
     for (const npcSpawn of this.loadedMap.npcSpawns) {
-      const npcData = CH01_NPCS.find((n) => n.id === npcSpawn.id);
+      const npcData = this.chapterBundle.npcs.find((n) => n.id === npcSpawn.id);
       if (!npcData) continue;
 
       const npcEntity = new NPCEntity(this, npcData, npcSpawn.x, npcSpawn.y);
@@ -387,7 +396,7 @@ export class TestExplorationScene extends Phaser.Scene {
     }
 
     for (const hsRef of this.loadedMap.hotspotIds) {
-      const hs = CH01_HOTSPOTS.find((h) => h.id === hsRef.hotspotId);
+      const hs = this.chapterBundle.hotspots.find((h) => h.id === hsRef.hotspotId);
       if (!hs) continue;
 
       const marker = this.add.circle(hsRef.x, hsRef.y, 16, HUE_PALETTE.goldBright, 0.34).setDepth(44);
@@ -470,10 +479,14 @@ export class TestExplorationScene extends Phaser.Scene {
               this.scene.stop(SCENE_KEYS.HUD);
               this.scene.start(SCENE_KEYS.MAIN_MENU);
             });
+          } else if (door.targetMap === 'WORLD_MAP') {
+            this.isTransitioning = false;
+            this.openWorldMap();
           } else if (door.targetMap) {
             this.cameraSystem.fadeOut(() => {
               this.scene.restart({
                 characterId: this.characterId,
+                chapterId: this.currentChapterId,
                 mapId: door.targetMap,
                 spawnName: door.targetSpawn ?? 'spawn_from_courtyard',
               });
@@ -591,11 +604,28 @@ export class TestExplorationScene extends Phaser.Scene {
     gameEvents.emit(GAME_EVENTS.DIALOGUE_CLOSED);
   }
 
+  public openWorldMap(): void {
+    if (this.fieldJournal.isOpen()) this.fieldJournal.close();
+    if (this.activeSession) this.closeDialogue();
+    this.player.forceStop();
+    gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
+    this.scene.pause(SCENE_KEYS.TEST_EXPLORATION);
+    this.scene.launch(SCENE_KEYS.WORLD_MAP, {
+      characterId: this.characterId,
+      currentChapterId: this.currentChapterId,
+      returnScene: SCENE_KEYS.TEST_EXPLORATION,
+    });
+  }
+
+  public getCurrentChapterTitle(): string {
+    return this.chapterBundle?.descriptor.title ?? 'Hoàng thành Huế — Chương 01';
+  }
+
   public async saveProgress(): Promise<void> {
     const pos = this.player.getPosition();
     await saveSystem.saveAdventure({
       characterId: this.characterId,
-      chapterId: CH01_METADATA.id,
+      chapterId: this.currentChapterId,
       mapId: this.currentMapId,
       playerX: pos.x,
       playerY: pos.y,
@@ -748,6 +778,7 @@ export class TestExplorationScene extends Phaser.Scene {
 
     (window as unknown as Record<string, unknown>).__HUE_GAME_STATE__ = {
       activeScene: SCENE_KEYS.TEST_EXPLORATION,
+      currentChapterId: this.currentChapterId,
       currentMapId: this.currentMapId,
       currentZoneId: this.currentZoneId,
       currentZoneLabel: this.currentZoneLabel,

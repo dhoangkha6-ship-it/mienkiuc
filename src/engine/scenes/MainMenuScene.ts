@@ -79,11 +79,21 @@ export class MainMenuScene extends Phaser.Scene {
       onClick: async () => {
         const saved = await saveSystem.loadAdventure();
         if (saved) {
-          this.scene.start(SCENE_KEYS.TEST_EXPLORATION, {
-            characterId: saved.characterId,
-            mapId: saved.mapId ?? 'ch01_imperial_courtyard',
-            resumeData: saved,
-          });
+          if (saved.chapterId && saved.chapterId !== 'ch01_hoang_thanh') {
+            this.scene.start(SCENE_KEYS.CHAPTER_TRANSITION, {
+              characterId: saved.characterId,
+              chapterId: saved.chapterId,
+              mapId: saved.mapId,
+              resumeData: saved,
+            });
+          } else {
+            this.scene.start(SCENE_KEYS.TEST_EXPLORATION, {
+              characterId: saved.characterId,
+              chapterId: saved.chapterId ?? 'ch01_hoang_thanh',
+              mapId: saved.mapId ?? 'ch01_imperial_courtyard',
+              resumeData: saved,
+            });
+          }
         }
       },
     });
@@ -102,7 +112,7 @@ export class MainMenuScene extends Phaser.Scene {
 
     // Nhãn phiên bản gọn nhẹ góc dưới-phải
     this.add
-      .text(GAME_WIDTH - 48, GAME_HEIGHT - 34, 'Phaser 3.87 • 1920×1080 • Chương 01: Hoàng thành Huế', {
+      .text(GAME_WIDTH - 48, GAME_HEIGHT - 34, 'Phaser 3.87 • 1920×1080 • Chương 01 & 02: Hoàng thành Huế – Lăng Minh Mạng', {
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         fontSize: '16px',
         color: '#e5d8bc',

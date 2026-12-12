@@ -14,14 +14,16 @@ export class PauseScene extends Phaser.Scene {
   create(): void {
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x120d0b, 0.72);
 
+    const expScene = this.scene.get(SCENE_KEYS.TEST_EXPLORATION) as TestExplorationScene;
+
     const panel = this.add
-      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 540, 520, 0x2a1f1a, 0.96)
+      .rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, 560, 600, 0x2a1f1a, 0.96)
       .setStrokeStyle(4, HUE_PALETTE.gold);
 
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, panel.width - 18, panel.height - 18).setStrokeStyle(1, HUE_PALETTE.goldBright, 0.45);
 
     this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 196, 'TẠM DỪNG', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 236, 'TẠM DỪNG', {
         fontFamily: '"Times New Roman", "Segoe UI", serif',
         fontSize: '42px',
         fontStyle: 'bold',
@@ -30,7 +32,7 @@ export class PauseScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.statusText = this.add
-      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 140, 'Hoàng thành Huế — Chương 01', {
+      .text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 180, expScene.getCurrentChapterTitle(), {
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         fontSize: '18px',
         color: HUE_PALETTE.goldBrightHex,
@@ -38,35 +40,46 @@ export class PauseScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const cx = GAME_WIDTH / 2;
-    const baseY = GAME_HEIGHT / 2 - 55;
+    const baseY = GAME_HEIGHT / 2 - 96;
 
     new UIButton(this, {
       x: cx,
       y: baseY,
       width: 360,
-      height: 62,
+      height: 58,
       label: 'Tiếp tục khám phá',
       onClick: () => this.resumeGame(),
     });
 
     new UIButton(this, {
       x: cx,
-      y: baseY + 80,
+      y: baseY + 74,
       width: 360,
-      height: 62,
+      height: 58,
+      label: 'Bản đồ Thế giới Di sản',
+      onClick: () => {
+        this.scene.stop(SCENE_KEYS.PAUSE);
+        expScene.openWorldMap();
+      },
+    });
+
+    new UIButton(this, {
+      x: cx,
+      y: baseY + 148,
+      width: 360,
+      height: 58,
       label: 'Lưu tiến trình',
       onClick: async () => {
-        const exp = this.scene.get(SCENE_KEYS.TEST_EXPLORATION) as TestExplorationScene;
-        await exp.saveProgress();
+        await expScene.saveProgress();
         this.statusText.setText('Đã lưu tiến trình thành công!');
       },
     });
 
     new UIButton(this, {
       x: cx,
-      y: baseY + 160,
+      y: baseY + 222,
       width: 360,
-      height: 62,
+      height: 58,
       label: 'Cài đặt',
       onClick: () => {
         this.scene.launch(SCENE_KEYS.SETTINGS, { callerScene: SCENE_KEYS.PAUSE });
@@ -76,9 +89,9 @@ export class PauseScene extends Phaser.Scene {
 
     new UIButton(this, {
       x: cx,
-      y: baseY + 240,
+      y: baseY + 296,
       width: 360,
-      height: 62,
+      height: 58,
       label: 'Về Màn hình Chính',
       onClick: () => {
         this.scene.stop(SCENE_KEYS.HUD);

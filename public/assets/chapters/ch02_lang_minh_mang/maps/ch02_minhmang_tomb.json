@@ -1,0 +1,376 @@
+{
+  "compressionlevel": -1,
+  "height": 38,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "map",
+  "version": "1.10",
+  "width": 35,
+  "properties": [
+    { "name": "mapId", "type": "string", "value": "ch02_minhmang_tomb" },
+    { "name": "chapterId", "type": "string", "value": "ch02_lang_minh_mang" },
+    { "name": "displayName", "type": "string", "value": "Lăng Minh Mạng (Hiếu Lăng) — Trục Thần Đạo" },
+    { "name": "worldWidth", "type": "int", "value": 2200 },
+    { "name": "worldHeight", "type": "int", "value": 2400 },
+    { "name": "isEducationalAdaptation", "type": "bool", "value": true }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "01_Ground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 101,
+          "name": "tomb_courtyard_ground",
+          "type": "ground_tile",
+          "x": 0,
+          "y": 0,
+          "width": 2200,
+          "height": 2400,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ground_battrang_tiles" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "02_Walkable_Paths",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 201,
+          "name": "than_dao_axis_path",
+          "type": "path_strip",
+          "x": 1100,
+          "y": 320,
+          "width": 240,
+          "height": 2000,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ground_bluestone_path" },
+            { "name": "stepY", "type": "int", "value": 92 }
+          ]
+        },
+        {
+          "id": 202,
+          "name": "cau_thong_minh_sprite",
+          "type": "sprite",
+          "x": 1100,
+          "y": 545,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_cau_thongminh" },
+            { "name": "scale", "type": "float", "value": 0.78 }
+          ]
+        },
+        {
+          "id": 203,
+          "name": "ch02_zone_baidinh",
+          "type": "local_zone",
+          "x": 650,
+          "y": 1780,
+          "width": 900,
+          "height": 580,
+          "properties": [
+            { "name": "zoneLabel", "type": "string", "value": "Sân Bái Đình & Trục Thần Đạo" }
+          ]
+        },
+        {
+          "id": 204,
+          "name": "ch02_zone_sungan",
+          "type": "local_zone",
+          "x": 650,
+          "y": 1000,
+          "width": 900,
+          "height": 780,
+          "properties": [
+            { "name": "zoneLabel", "type": "string", "value": "Bi Đình – Hiển Đức Môn – Điện Sùng Ân" }
+          ]
+        },
+        {
+          "id": 205,
+          "name": "ch02_zone_minhlau",
+          "type": "local_zone",
+          "x": 760,
+          "y": 180,
+          "width": 680,
+          "height": 820,
+          "properties": [
+            { "name": "zoneLabel", "type": "string", "value": "Minh Lâu – Hồ Trừng Minh – Bửu Thành" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "03_Water",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 301,
+          "name": "ho_trung_minh_west",
+          "type": "water",
+          "x": 180,
+          "y": 540,
+          "width": 660,
+          "height": 420,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "water_thaidich_f1" }
+          ]
+        },
+        {
+          "id": 302,
+          "name": "ho_trung_minh_east",
+          "type": "water",
+          "x": 1360,
+          "y": 540,
+          "width": 660,
+          "height": 420,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "water_thaidich_f1" }
+          ]
+        },
+        {
+          "id": 303,
+          "name": "ho_tan_nguyet_west",
+          "type": "water",
+          "x": 380,
+          "y": 430,
+          "width": 580,
+          "height": 180,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "water_thaidich_f2" }
+          ]
+        },
+        {
+          "id": 304,
+          "name": "ho_tan_nguyet_east",
+          "type": "water",
+          "x": 1240,
+          "y": 430,
+          "width": 580,
+          "height": 180,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "water_thaidich_f2" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "04_Buildings",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 401,
+          "name": "buu_thanh_gate",
+          "type": "building",
+          "x": 1100,
+          "y": 295,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_buuthanh_gate" },
+            { "name": "scale", "type": "float", "value": 0.85 },
+            { "name": "originY", "type": "float", "value": 0.85 },
+            { "name": "shadowW", "type": "int", "value": 340 },
+            { "name": "shadowH", "type": "int", "value": 76 }
+          ]
+        },
+        {
+          "id": 403,
+          "name": "minh_lau_pavilion",
+          "type": "building",
+          "x": 1100,
+          "y": 805,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_minh_lau" },
+            { "name": "scale", "type": "float", "value": 0.88 },
+            { "name": "originY", "type": "float", "value": 0.82 },
+            { "name": "shadowW", "type": "int", "value": 380 },
+            { "name": "shadowH", "type": "int", "value": 90 }
+          ]
+        },
+        {
+          "id": 404,
+          "name": "dien_sung_an",
+          "type": "building",
+          "x": 1100,
+          "y": 1245,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_dien_sungan" },
+            { "name": "scale", "type": "float", "value": 0.96 },
+            { "name": "originY", "type": "float", "value": 0.82 },
+            { "name": "shadowW", "type": "int", "value": 440 },
+            { "name": "shadowH", "type": "int", "value": 96 }
+          ]
+        },
+        {
+          "id": 405,
+          "name": "hien_duc_mon",
+          "type": "building",
+          "x": 1100,
+          "y": 1495,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_hienduc_mon" },
+            { "name": "scale", "type": "float", "value": 0.82 },
+            { "name": "originY", "type": "float", "value": 0.82 },
+            { "name": "shadowW", "type": "int", "value": 320 },
+            { "name": "shadowH", "type": "int", "value": 74 }
+          ]
+        },
+        {
+          "id": 406,
+          "name": "bi_dinh_stele_pavilion",
+          "type": "building",
+          "x": 1100,
+          "y": 1730,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_bi_dinh" },
+            { "name": "scale", "type": "float", "value": 0.72 },
+            { "name": "originY", "type": "float", "value": 0.84 },
+            { "name": "shadowW", "type": "int", "value": 240 },
+            { "name": "shadowH", "type": "int", "value": 64 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "05_Vegetation",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 501, "name": "pine_nw_1", "type": "tree", "x": 380, "y": 310, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.84 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 502, "name": "pine_ne_1", "type": "tree", "x": 1820, "y": 310, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.84 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 503, "name": "pine_mid_w1", "type": "tree", "x": 450, "y": 1220, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.88 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 504, "name": "pine_mid_e1", "type": "tree", "x": 1750, "y": 1220, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.88 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 505, "name": "pine_sw_1", "type": "tree", "x": 460, "y": 1880, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.9 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 506, "name": "pine_se_1", "type": "tree", "x": 1740, "y": 1880, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.9 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 507, "name": "pine_south_w", "type": "tree", "x": 620, "y": 2230, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.78 }, { "name": "sway", "type": "bool", "value": true }] },
+        { "id": 508, "name": "pine_south_e", "type": "tree", "x": 1580, "y": 2230, "properties": [{ "name": "texture", "type": "string", "value": "ch02_pine_trees" }, { "name": "scale", "type": "float", "value": 0.78 }, { "name": "sway", "type": "bool", "value": true }] }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "06_Decorations",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 601,
+          "name": "baidinh_statues_west",
+          "type": "prop",
+          "x": 850,
+          "y": 2010,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_baidinh_statues" },
+            { "name": "scale", "type": "float", "value": 0.56 }
+          ]
+        },
+        {
+          "id": 602,
+          "name": "baidinh_statues_east",
+          "type": "prop",
+          "x": 1350,
+          "y": 2010,
+          "properties": [
+            { "name": "texture", "type": "string", "value": "ch02_baidinh_statues" },
+            { "name": "scale", "type": "float", "value": 0.56 }
+          ]
+        },
+        { "id": 603, "name": "flag_entrance_w", "type": "imperial_flag", "x": 920, "y": 2180 },
+        { "id": 604, "name": "flag_entrance_e", "type": "imperial_flag", "x": 1280, "y": 2180 }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "07_Interactive_Objects",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 701, "name": "hs_ch02_baidinh", "type": "hotspot", "x": 1100, "y": 1990, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ch02_baidinh" }] },
+        { "id": 702, "name": "hs_ch02_bidinh", "type": "hotspot", "x": 1100, "y": 1705, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ch02_bidinh" }] },
+        { "id": 703, "name": "hs_ch02_sungan", "type": "hotspot", "x": 1100, "y": 1290, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ch02_sungan" }] },
+        { "id": 704, "name": "hs_ch02_minhlau", "type": "hotspot", "x": 1100, "y": 785, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ch02_minhlau" }] },
+        { "id": 705, "name": "hs_ch02_buuthanh", "type": "hotspot", "x": 1100, "y": 350, "properties": [{ "name": "hotspotId", "type": "string", "value": "hs_ch02_buuthanh" }] }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "08_Foreground",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": []
+    },
+    {
+      "id": 9,
+      "name": "09_Collision",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 901, "name": "col_water_trungminh_w", "type": "water", "x": 180, "y": 540, "width": 660, "height": 420 },
+        { "id": 902, "name": "col_water_trungminh_e", "type": "water", "x": 1360, "y": 540, "width": 660, "height": 420 },
+        { "id": 903, "name": "col_water_tannguyet_w", "type": "water", "x": 380, "y": 430, "width": 580, "height": 180 },
+        { "id": 904, "name": "col_water_tannguyet_e", "type": "water", "x": 1240, "y": 430, "width": 580, "height": 180 },
+        { "id": 905, "name": "col_buu_thanh", "type": "obstacle", "x": 935, "y": 150, "width": 330, "height": 125 },
+        { "id": 906, "name": "col_minh_lau_core", "type": "obstacle", "x": 975, "y": 675, "width": 250, "height": 90 },
+        { "id": 907, "name": "col_dien_sungan_core", "type": "obstacle", "x": 935, "y": 1110, "width": 330, "height": 100 },
+        { "id": 908, "name": "col_bi_dinh_core", "type": "obstacle", "x": 1010, "y": 1625, "width": 180, "height": 75 },
+        { "id": 909, "name": "col_statues_w", "type": "obstacle", "x": 765, "y": 1935, "width": 170, "height": 65 },
+        { "id": 910, "name": "col_statues_e", "type": "obstacle", "x": 1265, "y": 1935, "width": 170, "height": 65 }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "10_Doorway_Triggers",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 1001,
+          "name": "door_exit_to_worldmap",
+          "type": "doorway",
+          "x": 1100,
+          "y": 2330,
+          "width": 220,
+          "height": 76,
+          "properties": [
+            { "name": "targetMap", "type": "string", "value": "WORLD_MAP" },
+            { "name": "targetSpawn", "type": "string", "value": "spawn_arrival" },
+            { "name": "label", "type": "string", "value": "Rời Hiếu Lăng — Mở Bản đồ Thế giới [E]" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "11_NPC_Spawn_Points",
+      "type": "objectgroup",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        { "id": 1101, "name": "spawn_arrival", "type": "player_spawn", "x": 1100, "y": 2140 },
+        { "id": 1102, "name": "npc_ch02_lamhai", "type": "npc_spawn", "x": 990, "y": 2095 },
+        { "id": 1103, "name": "npc_ch02_ngocmai", "type": "npc_spawn", "x": 1295, "y": 1270 },
+        { "id": 1104, "name": "npc_ch02_giabao", "type": "npc_spawn", "x": 905, "y": 785 }
+      ]
+    }
+  ]
+}

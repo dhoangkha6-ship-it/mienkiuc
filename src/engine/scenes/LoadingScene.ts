@@ -55,8 +55,9 @@ export class LoadingScene extends Phaser.Scene {
     this.load.json('map_ch01_imperial_courtyard', `${ch01Maps}/ch01_imperial_courtyard.json`);
     this.load.json('map_ch01_thaihoa_hall', `${ch01Maps}/ch01_thaihoa_hall.json`);
 
-    // Nạp toàn bộ tài nguyên mỹ thuật đã kiểm duyệt từ Giai đoạn 02
+    // Nạp toàn bộ tài nguyên mỹ thuật đã kiểm duyệt từ Giai đoạn 02 + Bản đồ Thế giới Huế
     this.load.image('bg_title_hue', 'assets/worldmap/g10a_title_background.jpg');
+    this.load.image('hue_world_map', 'assets/world_map/hue_world_map.jpg');
 
     // Mặt nền & nước Chương 01
     const ch01 = 'assets/chapters/ch01_hoang_thanh/sprites';

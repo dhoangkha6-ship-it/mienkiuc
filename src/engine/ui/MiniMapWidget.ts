@@ -52,7 +52,13 @@ export class MiniMapWidget {
   public initMap(data: MiniMapInitPayload): void {
     this.worldWidth = Math.max(1, data.worldWidth);
     this.worldHeight = Math.max(1, data.worldHeight);
-    this.titleText.setText(data.mapId === 'ch01_thaihoa_hall' ? 'Điện Thái Hòa [M]' : 'Hoàng thành Huế [M]');
+    const shortLabel =
+      data.mapId === 'ch01_thaihoa_hall'
+        ? 'Điện Thái Hòa'
+        : data.mapId.startsWith('ch02_')
+          ? 'Lăng Minh Mạng'
+          : 'Hoàng thành Huế';
+    this.titleText.setText(`${shortLabel} [M]`);
 
     const innerW = this.boxW - 16;
     const innerH = this.boxH - 10;

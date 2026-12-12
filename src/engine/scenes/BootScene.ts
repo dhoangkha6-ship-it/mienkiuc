@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { SCENE_KEYS } from '../../config/gameConfig';
 import { CH01_QUESTS } from '../../content/ch01Data';
 import { CH01_DIALOGUE_TREES } from '../../content/ch01Dialogues';
+import { CH02_DIALOGUE_TREES } from '../../content/ch02Dialogues';
+import { CH02_QUESTS } from '../../content/ch02Quests';
 import { dialogueEngine } from '../../systems/DialogueEngine';
 import { questEngine } from '../../systems/QuestEngine';
 import { saveSystem } from '../../systems/SaveSystem';
@@ -20,8 +22,8 @@ export class BootScene extends Phaser.Scene {
     await saveSystem.init();
     const settings = await saveSystem.loadSettings();
     audioManager.applySettings(settings);
-    questEngine.registerQuests(CH01_QUESTS);
-    dialogueEngine.registerTrees(CH01_DIALOGUE_TREES);
+    questEngine.registerQuests([...CH01_QUESTS, ...CH02_QUESTS]);
+    dialogueEngine.registerTrees([...CH01_DIALOGUE_TREES, ...CH02_DIALOGUE_TREES]);
 
     this.registry.set('settings', settings);
     this.scene.start(SCENE_KEYS.LOADING);
