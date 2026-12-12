@@ -3,7 +3,6 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig';
 import { HUE_PALETTE, QUALITY_PRESETS, type UserSettings } from '../../config/qualityPresets';
 
 interface BirdEntity {
-  graphics: Phaser.GameObjects.Graphics;
   x: number;
   y: number;
   vx: number;
@@ -12,7 +11,6 @@ interface BirdEntity {
 }
 
 interface ButterflyEntity {
-  graphics: Phaser.GameObjects.Graphics;
   homeX: number;
   homeY: number;
   phase: number;
@@ -46,6 +44,7 @@ export class AtmosphereSystem {
   private worldHeight: number;
   private birds: BirdEntity[] = [];
   private butterflies: ButterflyEntity[] = [];
+  private wildlifeGraphics!: Phaser.GameObjects.Graphics;
   private motes: PetalMote[] = [];
   private ripples: Phaser.GameObjects.Ellipse[] = [];
   private waterReflections: Phaser.GameObjects.Ellipse[] = [];
@@ -96,8 +95,7 @@ export class AtmosphereSystem {
     this.reflectionsEnabled = preset.enableWaterReflections;
 
     for (const m of this.motes) m.dot.setVisible(this.particlesEnabled);
-    for (const b of this.birds) b.graphics.setVisible(this.wildlifeEnabled);
-    for (const bf of this.butterflies) bf.graphics.setVisible(this.wildlifeEnabled);
+    if (this.wildlifeGraphics) this.wildlifeGraphics.setVisible(this.wildlifeEnabled);
     for (const s of this.sunbeams) s.setVisible(this.sunbeamsEnabled);
     for (const g of this.lanternGlows) g.setVisible(this.sunbeamsEnabled);
     for (const r of this.waterReflections) r.setVisible(this.reflectionsEnabled);
@@ -164,10 +162,9 @@ export class AtmosphereSystem {
   }
 
   private initBirds(): void {
+    this.wildlifeGraphics = this.scene.add.graphics().setDepth(6550);
     for (let i = 0; i < 4; i++) {
-      const g = this.scene.add.graphics().setDepth(6500);
       this.birds.push({
-        graphics: g,
         x: Math.random() * this.worldWidth,
         y: 260 + Math.random() * (this.worldHeight * 0.55),
         vx: 44 + Math.random() * 26,
@@ -192,9 +189,7 @@ export class AtmosphereSystem {
 
     const colors = [0xf7e188, 0xfff5d6, 0xf5b8c8];
     anchors.slice(0, 5).forEach((anchor, idx) => {
-      const g = this.scene.add.graphics().setDepth(6600);
       this.butterflies.push({
-        graphics: g,
         homeX: anchor.x,
         homeY: anchor.y,
         phase: idx * 1.4,
@@ -239,11 +234,10 @@ export class AtmosphereSystem {
   }
 
   private initMorningSunbeamsAndVignette(): void {
-    // 3 luồng nắng sớm vàng dịu xiên góc Đông Nam -> Tây Bắc (gắn camera, rất nhẹ, không che tầm nhìn)
+    // 2 luồng nắng sớm vàng dịu gọn nhẹ ở nửa trên (tối ưu fill-rate cho máy tính trường học không có GPU rời)
     const beamConfigs = [
-      { x: 340, wTop: 150, wBot: 340, alpha: 0.055 },
-      { x: 980, wTop: 180, wBot: 420, alpha: 0.065 },
-      { x: 1560, wTop: 140, wBot: 320, alpha: 0.05 },
+      { x: 420, wTop: 140, wBot: 260, alpha: 0.05 },
+      { x: 1180, wTop: 160, wBot: 280, alpha: 0.055 },
     ];
     for (const cfg of beamConfigs) {
       const poly = this.scene.add
@@ -255,28 +249,27 @@ export class AtmosphereSystem {
             0,
             cfg.x + cfg.wTop,
             0,
-            cfg.x - 280 + cfg.wBot,
-            GAME_HEIGHT,
-            cfg.x - 280,
-            GAME_HEIGHT,
+            cfg.x - 160 + cfg.wBot,
+            520,
+            cfg.x - 160,
+            520,
           ],
           0xffe59e,
           cfg.alpha
         )
         .setOrigin(0, 0)
         .setScrollFactor(0)
-        .setBlendMode(Phaser.BlendModes.ADD)
         .setDepth(6900);
       this.sunbeams.push(poly);
     }
 
-    // Viền chiều sâu mềm (warm Hue vignette) cực nhẹ ở 4 góc giúp kiến trúc trung tâm nổi khối
+    // Viền chiều sâu mềm (warm Hue vignette) cực nhẹ ở 4 cạnh giúp kiến trúc trung tâm nổi khối
     const v = this.scene.add.graphics().setScrollFactor(0).setDepth(6910);
-    v.fillStyle(0x1f1410, 0.16);
-    v.fillRect(0, 0, GAME_WIDTH, 28);
-    v.fillRect(0, GAME_HEIGHT - 28, GAME_WIDTH, 28);
-    v.fillRect(0, 0, 26, GAME_HEIGHT);
-    v.fillRect(GAME_WIDTH - 26, 0, 26, GAME_HEIGHT);
+    v.fillStyle(0x1f1410, 0.14);
+    v.fillRect(0, 0, GAME_WIDTH, 22);
+    v.fillRect(0, GAME_HEIGHT - 22, GAME_WIDTH, 22);
+    v.fillRect(0, 0, 22, GAME_HEIGHT);
+    v.fillRect(GAME_WIDTH - 22, 0, 22, GAME_HEIGHT);
     this.softVignette = v;
   }
 
@@ -325,8 +318,11 @@ export class AtmosphereSystem {
       }
     }
 
-    // 5. Chim én & bướm vườn ngự uyển
-    if (this.wildlifeEnabled) {
+    // 5. Chim én & bướm vườn ngự uyển (gộp chung 1 draw call duy nhất để tối ưu hiệu năng)
+    if (this.wildlifeEnabled && this.wildlifeGraphics) {
+      const wg = this.wildlifeGraphics;
+      wg.clear();
+      wg.lineStyle(2.2, 0xf8f3e6, 0.85);
       for (const b of this.birds) {
         b.x += b.vx * dt;
         b.y += b.vy * dt;
@@ -338,13 +334,11 @@ export class AtmosphereSystem {
         }
 
         const wingY = Math.sin(b.wingPhase) * 6;
-        b.graphics.clear();
-        b.graphics.lineStyle(2.2, 0xf8f3e6, 0.85);
-        b.graphics.beginPath();
-        b.graphics.moveTo(b.x - 10, b.y + wingY);
-        b.graphics.lineTo(b.x, b.y);
-        b.graphics.lineTo(b.x + 10, b.y + wingY);
-        b.graphics.strokePath();
+        wg.beginPath();
+        wg.moveTo(b.x - 10, b.y + wingY);
+        wg.lineTo(b.x, b.y);
+        wg.lineTo(b.x + 10, b.y + wingY);
+        wg.strokePath();
       }
 
       for (const bf of this.butterflies) {
@@ -352,10 +346,9 @@ export class AtmosphereSystem {
         const bx = bf.homeX + Math.cos(bf.phase) * 58 + Math.sin(bf.phase * 2.1) * 18;
         const by = bf.homeY + Math.sin(bf.phase * 1.3) * 34;
         const flap = 3 + Math.abs(Math.sin(bf.phase * 11)) * 5;
-        bf.graphics.clear();
-        bf.graphics.fillStyle(bf.color, 0.9);
-        bf.graphics.fillEllipse(bx - flap * 0.6, by, flap, 6);
-        bf.graphics.fillEllipse(bx + flap * 0.6, by, flap, 6);
+        wg.fillStyle(bf.color, 0.9);
+        wg.fillEllipse(bx - flap * 0.6, by, flap, 6);
+        wg.fillEllipse(bx + flap * 0.6, by, flap, 6);
       }
     }
 
