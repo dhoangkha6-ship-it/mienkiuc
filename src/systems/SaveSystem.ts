@@ -23,6 +23,7 @@ export interface SaveSlotData {
   discoveredHotspotIds: string[];
   npcTalkCounts?: Record<string, number>;
   capturedPhotos?: Array<{ zoneId: string; zoneName: string; capturedAt: string }>;
+  completedMiniGames?: string[];
   quests: Record<string, QuestProgressRecord>;
   updatedAt: string;
 }

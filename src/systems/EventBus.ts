@@ -53,4 +53,6 @@ export const GAME_EVENTS = {
   JOURNAL_TOGGLE: 'hud:journal-toggle',
   TOAST_NOTICE: 'hud:toast-notice',
   OVERLAY_OPEN_CHANGED: 'hud:overlay-open-changed',
+  MINIGAME_COMPLETED: 'minigame:completed',
+  MINIGAME_LAUNCH: 'minigame:launch',
 } as const;

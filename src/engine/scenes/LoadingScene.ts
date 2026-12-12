@@ -85,6 +85,12 @@ export class LoadingScene extends Phaser.Scene {
     this.load.image('prop_stone_lantern', `${ch01}/props/prop_stone_lantern.png`);
     this.load.image('prop_binh_phong', `${ch01}/props/prop_binh_phong.png`);
 
+    // Họa tiết gốm & pháp lam cho Mini-game Phục chế
+    this.load.image('motif_hoang_luu_ly', `${ch01}/props/motif_hoang_luu_ly.png`);
+    this.load.image('motif_thanh_luu_ly', `${ch01}/props/motif_thanh_luu_ly.png`);
+    this.load.image('motif_phap_lam_panel', `${ch01}/props/motif_phap_lam_panel.png`);
+    this.load.image('motif_ceramic_dragon', `${ch01}/props/motif_ceramic_dragon.png`);
+
     // Hai nhân vật học sinh (Sprite Sheet 36 khung hình 192x360 + ảnh tĩnh chọn nhân vật)
     const chars = 'assets/common/characters/sprites';
     const sheets = 'assets/common/characters/sheets';

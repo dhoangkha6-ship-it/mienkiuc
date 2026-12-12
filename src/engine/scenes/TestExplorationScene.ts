@@ -78,6 +78,7 @@ export class TestExplorationScene extends Phaser.Scene {
   private discoveredHotspots = new Set<string>();
   private npcTalkCounts: Record<string, number> = {};
   private capturedPhotos: CapturedPhotoEntry[] = [];
+  private completedMiniGames = new Set<string>();
   private currentZoneId = 'zone_arrival';
   private currentZoneLabel = '';
   private isTransitioning = false;
@@ -98,6 +99,7 @@ export class TestExplorationScene extends Phaser.Scene {
       this.discoveredHotspots = new Set(data.resumeData.discoveredHotspotIds ?? []);
       this.npcTalkCounts = { ...(data.resumeData.npcTalkCounts ?? {}) };
       this.capturedPhotos = [...(data.resumeData.capturedPhotos ?? [])];
+      this.completedMiniGames = new Set(data.resumeData.completedMiniGames ?? []);
       if (data.resumeData.quests) {
         questEngine.hydrate(data.resumeData.quests);
       }
@@ -170,12 +172,20 @@ export class TestExplorationScene extends Phaser.Scene {
     gameEvents.on(GAME_EVENTS.TOUCH_MOVE, this.onTouchMove, this);
     gameEvents.on(GAME_EVENTS.TOUCH_ACTION, this.onTouchAction, this);
     gameEvents.on(GAME_EVENTS.JOURNAL_TOGGLE, this.toggleFieldJournal, this);
+    gameEvents.on(GAME_EVENTS.MINIGAME_COMPLETED, this.onPhaserMiniGameCompleted, this);
+    gameEvents.on(GAME_EVENTS.MINIGAME_LAUNCH, this.launchPhaserMiniGame, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       gameEvents.off(GAME_EVENTS.SETTINGS_UPDATED, this.onSettingsUpdated, this);
       gameEvents.off(GAME_EVENTS.TOUCH_MOVE, this.onTouchMove, this);
       gameEvents.off(GAME_EVENTS.TOUCH_ACTION, this.onTouchAction, this);
       gameEvents.off(GAME_EVENTS.JOURNAL_TOGGLE, this.toggleFieldJournal, this);
+      gameEvents.off(GAME_EVENTS.MINIGAME_COMPLETED, this.onPhaserMiniGameCompleted, this);
+      gameEvents.off(GAME_EVENTS.MINIGAME_LAUNCH, this.launchPhaserMiniGame, this);
     });
+
+    (window as unknown as Record<string, unknown>).__LAUNCH_MINIGAME__ = (id: string) => {
+      this.launchPhaserMiniGame(id);
+    };
 
     void this.saveProgress();
     this.exposeTestState();
@@ -209,6 +219,16 @@ export class TestExplorationScene extends Phaser.Scene {
   }
 
   private openQuestMiniGame(miniGameId: MiniGameId): void {
+    // Ưu tiên khởi chạy Phaser Mini-game Scene thực thụ cho Phục chế Gốm & Dòng thời gian
+    if (miniGameId === 'ceramic_matching') {
+      this.launchPhaserMiniGame('mg_pattern_restoration');
+      return;
+    }
+    if (miniGameId === 'timeline_order') {
+      this.launchPhaserMiniGame('mg_historical_timeline');
+      return;
+    }
+
     this.inputManager.setLocked(true);
     gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
     this.miniGameOverlay.open(
@@ -216,6 +236,7 @@ export class TestExplorationScene extends Phaser.Scene {
       () => {
         this.inputManager.setLocked(false);
         gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+        this.completedMiniGames.add(miniGameId);
         questEngine.recordWorldAction('minigame', miniGameId);
         this.player.playAction('celebrate');
         this.refreshNpcQuestMarkers();
@@ -228,6 +249,54 @@ export class TestExplorationScene extends Phaser.Scene {
         gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
       }
     );
+  }
+
+  public launchPhaserMiniGame(miniGameId: string): void {
+    const sceneMap: Record<string, string> = {
+      mg_hidden_object: SCENE_KEYS.MG_HIDDEN_OBJECT,
+      mg_pattern_restoration: SCENE_KEYS.MG_PATTERN_RESTORATION,
+      mg_historical_timeline: SCENE_KEYS.MG_HISTORICAL_TIMELINE,
+      mg_photo_hunt: SCENE_KEYS.MG_PHOTO_HUNT,
+      mg_artifact_investigation: SCENE_KEYS.MG_ARTIFACT_INVESTIGATION,
+      mg_architecture_reconstruction: SCENE_KEYS.MG_ARCHITECTURE_RECONSTRUCTION,
+    };
+    const targetScene = sceneMap[miniGameId];
+    if (!targetScene) return;
+
+    if (this.fieldJournal.isOpen()) {
+      this.fieldJournal.close();
+    }
+    if (this.activeSession) {
+      this.closeDialogue();
+    }
+
+    this.player.forceStop();
+    gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, true);
+    this.scene.pause(SCENE_KEYS.TEST_EXPLORATION);
+    this.scene.launch(targetScene, {
+      miniGameId,
+      returnScene: SCENE_KEYS.TEST_EXPLORATION,
+      worldCapturedZoneIds: this.capturedPhotos.map((p) => p.zoneId),
+    });
+  }
+
+  private onPhaserMiniGameCompleted(payload: { miniGameId: string }): void {
+    const id = payload.miniGameId;
+    this.completedMiniGames.add(id);
+
+    // Đồng bộ trực tiếp với Quest Engine
+    questEngine.recordWorldAction('minigame', id);
+    if (id === 'mg_pattern_restoration') {
+      questEngine.recordWorldAction('minigame', 'ceramic_matching');
+    } else if (id === 'mg_historical_timeline') {
+      questEngine.recordWorldAction('minigame', 'timeline_order');
+    }
+
+    this.refreshNpcQuestMarkers();
+    gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
+    gameEvents.emit(GAME_EVENTS.TOAST_NOTICE, 'Đã lưu kết quả Mini-game vào Sổ tay Thực địa!');
+    void this.saveProgress();
+    this.exposeTestState();
   }
 
   private toggleFieldJournal(): void {
@@ -533,6 +602,7 @@ export class TestExplorationScene extends Phaser.Scene {
       discoveredHotspotIds: Array.from(this.discoveredHotspots),
       npcTalkCounts: { ...this.npcTalkCounts },
       capturedPhotos: [...this.capturedPhotos],
+      completedMiniGames: Array.from(this.completedMiniGames),
       quests: questEngine.serialize(),
     });
     gameEvents.emit(GAME_EVENTS.SAVE_COMPLETED);
@@ -696,6 +766,7 @@ export class TestExplorationScene extends Phaser.Scene {
       npcCount: this.npcs.length,
       npcTalkCounts: { ...this.npcTalkCounts },
       photoCount: this.capturedPhotos.length,
+      completedMiniGames: Array.from(this.completedMiniGames),
       questQ1Status: questEngine.getStatus('q01_bi_mat_nam_loi_di'),
       questQ4Status: questEngine.getStatus('q04_dau_vet_thoi_gian'),
       questQ5Status: questEngine.getStatus('q05_bao_ve_hoang_cung'),

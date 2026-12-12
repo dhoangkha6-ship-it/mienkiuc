@@ -2,8 +2,18 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../../config/gameConfig';
 import { HUE_PALETTE } from '../../config/qualityPresets';
 import type { QuestStatus } from '../../content/types';
+import { GAME_EVENTS, gameEvents } from '../../systems/EventBus';
 import { questEngine } from '../../systems/QuestEngine';
 import { audioManager } from '../audio/AudioManager';
+
+const QUEST_TO_MINIGAME: Record<string, { id: string; label: string }> = {
+  q01_bi_mat_nam_loi_di: { id: 'mg_hidden_object', label: 'Mở Mini-game: Tìm chi tiết Ngọ Môn' },
+  q02_nguoi_tho_cung_dinh: { id: 'mg_pattern_restoration', label: 'Mở Mini-game: Phục chế Gốm & Pháp lam' },
+  q03_khong_gian_quyen_luc: { id: 'mg_artifact_investigation', label: 'Mở Mini-game: Soi Hiện vật Di sản' },
+  q04_dau_vet_thoi_gian: { id: 'mg_historical_timeline', label: 'Mở Mini-game: Dòng thời gian Lịch sử' },
+  q05_bao_ve_hoang_cung: { id: 'mg_architecture_reconstruction', label: 'Mở Mini-game: Phục dựng Ngọ Môn' },
+  q06_goc_nhin_nha_nghien_cuu: { id: 'mg_photo_hunt', label: 'Mở Mini-game: Săn ảnh Kiến trúc' },
+};
 
 const STATUS_DISPLAY: Record<QuestStatus, { label: string; color: string }> = {
   locked: { label: 'KHÓA', color: '#78716c' },
@@ -272,6 +282,31 @@ export class FieldJournalOverlay {
             wordWrap: { width: rightW },
           })
         );
+      }
+
+      // Nút mở Mini-game tương tác gắn với nhiệm vụ đang chọn
+      const mgMeta = QUEST_TO_MINIGAME[selected.def.id];
+      if (mgMeta) {
+        const mgBtn = this.scene.add
+          .rectangle(rightX + 205, bookH / 2 - 28, 410, 42, HUE_PALETTE.jade, 0.96)
+          .setStrokeStyle(2, HUE_PALETTE.goldBright)
+          .setInteractive({ useHandCursor: true });
+        const mgTxt = this.scene.add
+          .text(rightX + 205, bookH / 2 - 28, mgMeta.label, {
+            fontFamily: '"Segoe UI", system-ui, sans-serif',
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#FFFFFF',
+          })
+          .setOrigin(0.5);
+
+        mgBtn.on('pointerdown', () => {
+          audioManager.playUIClick();
+          this.close();
+          onClose();
+          gameEvents.emit(GAME_EVENTS.MINIGAME_LAUNCH, mgMeta.id);
+        });
+        c.add([mgBtn, mgTxt]);
       }
 
       // Nguồn sử liệu kiểm chứng

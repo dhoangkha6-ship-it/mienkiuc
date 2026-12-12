@@ -12,6 +12,12 @@ export const SCENE_KEYS = {
   HUD: 'HUDScene',
   PAUSE: 'PauseScene',
   SETTINGS: 'SettingsScene',
+  MG_HIDDEN_OBJECT: 'HiddenObjectScene',
+  MG_PATTERN_RESTORATION: 'PatternRestorationScene',
+  MG_HISTORICAL_TIMELINE: 'HistoricalTimelineScene',
+  MG_PHOTO_HUNT: 'PhotoHuntScene',
+  MG_ARTIFACT_INVESTIGATION: 'ArtifactInvestigationScene',
+  MG_ARCHITECTURE_RECONSTRUCTION: 'ArchitectureReconstructionScene',
 } as const;
 
 export type SceneKey = (typeof SCENE_KEYS)[keyof typeof SCENE_KEYS];
