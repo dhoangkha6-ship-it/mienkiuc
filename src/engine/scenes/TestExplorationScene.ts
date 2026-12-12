@@ -17,7 +17,12 @@ import {
 } from '../../systems/DialogueEngine';
 import { GAME_EVENTS, gameEvents } from '../../systems/EventBus';
 import { questEngine } from '../../systems/QuestEngine';
-import { saveSystem, type SaveSlotData } from '../../systems/SaveSystem';
+import {
+  saveSystem,
+  type ExploredLocationEntry,
+  type ReflectionNoteEntry,
+  type SaveSlotData,
+} from '../../systems/SaveSystem';
 import { audioManager } from '../audio/AudioManager';
 import { CameraSystem } from '../camera/CameraSystem';
 import { CollisionSystem } from '../collision/CollisionSystem';
@@ -75,6 +80,9 @@ export class TestExplorationScene extends Phaser.Scene {
   private waterAnimTimer = 0;
   private waterFrameIndex = 0;
   private discoveredHotspots = new Set<string>();
+  private exploredLocations: ExploredLocationEntry[] = [];
+  private reflectionNotes: ReflectionNoteEntry[] = [];
+  private rewardedQuestIds = new Set<string>();
   private npcTalkCounts: Record<string, number> = {};
   private capturedPhotos: CapturedPhotoEntry[] = [];
   private completedMiniGames = new Set<string>();
@@ -98,6 +106,9 @@ export class TestExplorationScene extends Phaser.Scene {
 
     if (data.resumeData) {
       this.discoveredHotspots = new Set(data.resumeData.discoveredHotspotIds ?? []);
+      this.exploredLocations = [...(data.resumeData.exploredLocations ?? [])];
+      this.reflectionNotes = [...(data.resumeData.reflectionNotes ?? [])];
+      this.rewardedQuestIds = new Set(data.resumeData.rewardedQuestIds ?? []);
       this.npcTalkCounts = { ...(data.resumeData.npcTalkCounts ?? {}) };
       this.capturedPhotos = [...(data.resumeData.capturedPhotos ?? [])];
       this.completedMiniGames = new Set(data.resumeData.completedMiniGames ?? []);
@@ -205,7 +216,8 @@ export class TestExplorationScene extends Phaser.Scene {
         if (action.type === 'start_quest') {
           questEngine.startQuest(action.questId);
         } else if (action.type === 'complete_quest') {
-          if (questEngine.completeQuest(action.questId)) {
+          if (!this.rewardedQuestIds.has(action.questId) && questEngine.completeQuest(action.questId)) {
+            this.rewardedQuestIds.add(action.questId);
             this.player.playAction('celebrate');
             gameEvents.emit(GAME_EVENTS.TOAST_NOTICE, 'Hoàn thành nhiệm vụ! Đã lưu hồ sơ vào Sổ tay Thực địa [J]');
           }
@@ -323,9 +335,26 @@ export class TestExplorationScene extends Phaser.Scene {
       gameEvents.emit(GAME_EVENTS.OBJECTIVE_CHANGED, questEngine.getActiveObjectiveText());
       void this.saveProgress();
 
-      this.fieldJournal.open(this.capturedPhotos, () => {
-        this.inputManager.setLocked(false);
-        gameEvents.emit(GAME_EVENTS.OVERLAY_OPEN_CHANGED, false);
+      this.fieldJournal.open({
+        exploredLocations: this.exploredLocations,
+        discoveredHotspotIds: Array.from(this.discoveredHotspots),
+        photos: this.capturedPhotos,
+        completedMiniGames: Array.from(this.completedMiniGames),
+        reflectionNotes: this.reflectionNotes,
+        currentChapterId: this.currentChapterId,
+        onAddReflectionNote: (text: string) => {
+          this.reflectionNotes.push({
+            id: `note_${Date.now()}`,
+            chapterId: this.currentChapterId,
+            text,
+            createdAt: new Date().toISOString(),
+          });
+          void this.saveProgress();
+          this.exposeTestState();
+        },
+        onManualSave: async () => {
+          await this.saveProgress();
+        },
       });
     }
   }
@@ -623,19 +652,35 @@ export class TestExplorationScene extends Phaser.Scene {
 
   public async saveProgress(): Promise<void> {
     const pos = this.player.getPosition();
+    this.recordExploredLocation(this.currentZoneId, this.currentZoneLabel || this.loadedMap.displayName);
     await saveSystem.saveAdventure({
       characterId: this.characterId,
       chapterId: this.currentChapterId,
       mapId: this.currentMapId,
       playerX: pos.x,
       playerY: pos.y,
+      exploredLocations: [...this.exploredLocations],
       discoveredHotspotIds: Array.from(this.discoveredHotspots),
       npcTalkCounts: { ...this.npcTalkCounts },
       capturedPhotos: [...this.capturedPhotos],
       completedMiniGames: Array.from(this.completedMiniGames),
+      reflectionNotes: [...this.reflectionNotes],
+      rewardedQuestIds: Array.from(this.rewardedQuestIds),
       quests: questEngine.serialize(),
     });
     gameEvents.emit(GAME_EVENTS.SAVE_COMPLETED);
+  }
+
+  private recordExploredLocation(zoneId: string, zoneLabel: string): void {
+    if (!zoneId || !zoneLabel) return;
+    if (!this.exploredLocations.some((l) => l.chapterId === this.currentChapterId && l.zoneId === zoneId)) {
+      this.exploredLocations.push({
+        chapterId: this.currentChapterId,
+        zoneId,
+        zoneLabel,
+        firstVisitedAt: new Date().toISOString(),
+      });
+    }
   }
 
   private onTouchMove(payload: { x: number; y: number; isRunning: boolean }): void {
@@ -725,6 +770,7 @@ export class TestExplorationScene extends Phaser.Scene {
     for (const z of this.loadedMap.localZones) {
       if (z.rect.contains(pos.x, pos.y)) {
         this.currentZoneId = z.id;
+        this.recordExploredLocation(z.id, z.label);
         if (this.currentZoneLabel !== z.label) {
           this.currentZoneLabel = z.label;
           gameEvents.emit(GAME_EVENTS.LOCATION_CHANGED, z.label);
@@ -797,6 +843,10 @@ export class TestExplorationScene extends Phaser.Scene {
       npcCount: this.npcs.length,
       npcTalkCounts: { ...this.npcTalkCounts },
       photoCount: this.capturedPhotos.length,
+      exploredLocationsCount: this.exploredLocations.length,
+      reflectionNotesCount: this.reflectionNotes.length,
+      discoveredHotspotsCount: this.discoveredHotspots.size,
+      activeProfileId: saveSystem.getActiveProfileId(),
       completedMiniGames: Array.from(this.completedMiniGames),
       questQ1Status: questEngine.getStatus('q01_bi_mat_nam_loi_di'),
       questQ4Status: questEngine.getStatus('q04_dau_vet_thoi_gian'),
